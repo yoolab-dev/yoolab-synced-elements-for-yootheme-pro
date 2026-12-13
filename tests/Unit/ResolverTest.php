@@ -186,3 +186,27 @@ it('keeps the reference and drops the mark when the block is missing or cyclic',
         ->and($cyclic->type)->toBe(Resolver::TYPE)
         ->and($cyclic->props)->not->toHaveKey('detach');
 });
+
+it('stops filling instances past the per-request budget', function () {
+    $log = [];
+    $resolver = resolver([7 => LAYOUT], $log);
+    for ($i = 0; $i < Resolver::MAX_INSTANCES; $i++) {
+        $resolver->inject(instance(7), ['path' => []]);
+    }
+    $over = instance(7);
+    $resolver->inject($over, ['path' => []]);
+
+    expect($over->children)->toBe([])
+        ->and($over->props['error'])->toBe(Resolver::LIMIT)
+        ->and($log)->toHaveCount(1);
+});
+
+it('caps the WARN lines per request', function () {
+    $log = [];
+    $resolver = resolver([], $log);
+    for ($id = 1; $id <= Resolver::MAX_LOG_LINES + 5; $id++) {
+        $resolver->inject(instance($id), ['path' => []]);
+    }
+
+    expect($log)->toHaveCount(Resolver::MAX_LOG_LINES);
+});

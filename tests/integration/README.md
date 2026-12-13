@@ -7,9 +7,9 @@ WordPress sandbox of the workspace (`page-builder/sandbox`, URL `http://localhos
 
 ```sh
 bin/build.sh wordpress 0.0.0-dev
-# copy dist/wordpress/syncel plus tests/integration into wp-content/plugins/syncel, then:
-wp plugin activate syncel
-wp eval-file wp-content/plugins/syncel/tests/integration/fixtures.php   # prints ids as JSON
+# copy dist/wordpress/synced-elements plus tests/integration into wp-content/plugins/synced-elements, then:
+wp plugin activate synced-elements
+wp eval-file wp-content/plugins/synced-elements/tests/integration/fixtures.php   # prints ids as JSON
 ```
 
 Fetch each page as a visitor (`curl -sL "http://localhost:8080/?page_id=<id>"`) and compare:

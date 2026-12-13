@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace SyncedElements;
 
+defined('_JEXEC') || defined('ABSPATH') || exit();
+
 use YOOtheme\Builder;
 use YOOtheme\Path;
 
@@ -14,7 +16,7 @@ return [
             $store,
             static fn(string $json): ?object => $builder->load($json),
             static function (string $line): void {
-                error_log($line);
+                error_log($line); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log -- structured WARN line, once per block and request
             },
         ),
     ],

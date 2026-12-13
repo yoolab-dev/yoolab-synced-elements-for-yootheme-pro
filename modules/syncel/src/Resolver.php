@@ -25,6 +25,16 @@ final class Resolver
 
     public const DEPTH = 'depth';
 
+    public const LIMIT = 'limit';
+
+    /** Instances filled per request: caps the work a hand-written page with thousands of references can cause. */
+    public const MAX_INSTANCES = 200;
+
+    /** WARN lines per request, so a page full of missing references cannot flood the log. */
+    public const MAX_LOG_LINES = 20;
+
+    private int $injected = 0;
+
     /** @var array<int, string|null> block id => layout JSON, read once per request */
     private array $json = [];
 
@@ -58,6 +68,10 @@ final class Resolver
 
         $error = $this->guard($id, $params['path'] ?? []);
 
+        if ($error === null && $this->injected >= self::MAX_INSTANCES) {
+            $error = self::LIMIT;
+        }
+
         if ($error === null) {
             // Loaded per instance, never shared: the render mutates the tree it walks, and each
             // instance resolves its dynamic content against its own context.
@@ -65,6 +79,7 @@ final class Resolver
             $block = $json !== null ? ($this->load)($json) : null;
 
             if (is_object($block)) {
+                ++$this->injected;
                 $node->children = Node::type($block) === 'layout' ? Node::children($block) : [$block];
 
                 return;
@@ -181,7 +196,7 @@ final class Resolver
 
     private function warn(int $id, string $reason): void
     {
-        if (isset($this->logged["{$id}:{$reason}"])) {
+        if (isset($this->logged["{$id}:{$reason}"]) || count($this->logged) >= self::MAX_LOG_LINES) {
             return;
         }
 

@@ -30,11 +30,13 @@ if [[ ! "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.]+)?$ ]]; then
     exit 2
 fi
 
-# stage <cms> <module-glob...>: copies the plugin files and installs the runtime autoloader.
+# stage <cms> <folder> <module-glob...>: copies the plugin files and installs the runtime autoloader.
+# WordPress: the folder is the plugin slug and must equal the Text Domain (synced-elements); it
+# cannot change after the first release, since WordPress records active plugins by folder.
 stage() {
-    local cms="$1"
-    shift
-    local dir="$dist/$cms/syncel"
+    local cms="$1" folder="$2"
+    shift 2
+    local dir="$dist/$cms/$folder"
 
     rm -rf "$dir"
     mkdir -p "$dir/modules"
@@ -54,21 +56,22 @@ stage() {
     # No runtime dependencies: this only writes vendor/autoload.php for the plugin's classes.
     (cd "$dir" && taskset -c 0-7 composer install --no-dev --no-plugins --no-scripts \
         --optimize-autoloader --classmap-authoritative --no-interaction --quiet)
-    rm "$dir/composer.json" "$dir/composer.lock"
+    # composer.json stays: it documents vendor/ (WordPress Plugin Check asks for it).
+    rm "$dir/composer.lock"
 
     local zip="$dist/syncel-$cms-$version.zip"
     rm -f "$zip"
     find "$dir" -exec touch -h -d "@$epoch" {} +
-    (cd "$dist/$cms" && find syncel -print | LC_ALL=C sort | zip -qX "$zip" -@)
+    (cd "$dist/$cms" && find "$folder" -print | LC_ALL=C sort | zip -qX "$zip" -@)
     echo "build: $zip"
 }
 
 case "$target" in
-    wordpress) stage wordpress syncel syncel-wordpress ;;
-    joomla) stage joomla syncel syncel-joomla ;;
+    wordpress) stage wordpress synced-elements syncel syncel-wordpress ;;
+    joomla) stage joomla syncel syncel syncel-joomla ;;
     all)
-        stage wordpress syncel syncel-wordpress
-        stage joomla syncel syncel-joomla
+        stage wordpress synced-elements syncel syncel-wordpress
+        stage joomla syncel syncel syncel-joomla
         (cd "$dist" && sha256sum syncel-*-"$version".zip > SHA256SUMS)
         echo "build: $dist/SHA256SUMS"
         ;;

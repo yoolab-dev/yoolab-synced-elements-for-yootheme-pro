@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace SyncedElements\WordPress;
 
+defined('_JEXEC') || defined('ABSPATH') || exit();
+
 use SyncedElements\BlockStore;
 
 // Only on WordPress: the Joomla package never ships this module, but guard anyway.

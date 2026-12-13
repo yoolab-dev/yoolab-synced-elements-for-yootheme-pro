@@ -52,6 +52,7 @@ final class UsageIndexer
 
         $like = '%' . $wpdb->esc_like('"type":"' . Resolver::TYPE . '"') . '%';
         // Ids only; trashed and revision rows are skipped (revisions are not placements).
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- one-off backfill, no API searches post_content
         $ids = $wpdb->get_col($wpdb->prepare(
             "SELECT ID FROM {$wpdb->posts} WHERE post_content LIKE %s AND post_type <> 'revision' AND post_status <> 'trash'",
             $like,
@@ -80,11 +81,10 @@ final class UsageIndexer
             'post_type' => array_values(array_diff(get_post_types(), ['revision', 'nav_menu_item', 'attachment'])),
             'post_status' => ['publish', 'private', 'draft', 'pending', 'future'],
             'numberposts' => -1,
-            'meta_key' => self::META,
-            'meta_value' => (string) $blockId,
+            'meta_key' => self::META, // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- the "Used in" index; admin screen and cache purge only
+            'meta_value' => (string) $blockId, // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_value -- same
             'no_found_rows' => true,
             'update_post_term_cache' => false,
-            'suppress_filters' => true,
         ]);
     }
 }

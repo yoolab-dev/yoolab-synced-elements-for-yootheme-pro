@@ -6,6 +6,12 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-13
+
+First release, WordPress only (Joomla support arrives in 0.2.0). Tested with WordPress 7.2 +
+YOOtheme Pro 5.0.58 on PHP 8.4 (minimum YOOtheme Pro 5.0.58). The plugin folder is
+`synced-elements`. Passes the WordPress Plugin Check (2.2.0) with no errors or warnings.
+
 ### Added
 
 - *Synced Element* builder element (group Yoolab): shows a block stored once, with dynamic
@@ -28,4 +34,12 @@ All notable changes to this project are documented here. The format follows
   it (also through blocks placed in blocks), purges LiteSpeed Cache, WP Rocket, W3 Total Cache
   and WP Super Cache when active, and fires `syncel/block_changed` once per block and request.
 - A block restored from the trash keeps its previous status instead of becoming a draft.
-- Refuses to run below YOOtheme Pro 5.0.53 (CVE-2026-102785), with an admin notice.
+- Refuses to run below YOOtheme Pro 5.0.58, the latest stable release and the only one tested
+  (this also excludes CVE-2026-102785), with an admin notice.
+
+### Security
+
+- A page renders at most 200 synced elements per request and writes at most 20 WARN lines, so a
+  hand-written layout with thousands of references cannot exhaust the server or flood the log.
+- Trash and duplicate also check the user's rights on the block itself, not only on the screen.
+- Blocks are not secret: any active block can be referenced from page content (documented).

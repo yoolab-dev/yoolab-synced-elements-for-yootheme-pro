@@ -24,4 +24,4 @@ unless you ask otherwise.
 - **Requests and cookies:** the plugin sets no cookies, adds no routes and calls no third party.
 - **Logs:** a missing or cyclic block writes one structured WARN line per request
   (`event=syncel.block_unavailable block=<id> reason=<reason>`); no content, no user data.
-- **YOOtheme Pro floor:** the plugin refuses to run below 5.0.53 (CVE-2026-102785).
+- **YOOtheme Pro floor:** the plugin refuses to run below 5.0.58 (the tested release; also excludes CVE-2026-102785).
