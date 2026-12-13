@@ -5,13 +5,14 @@ declare(strict_types=1);
 namespace SyncedElements;
 
 /**
- * Minimum YOOtheme Pro version. 5.0.0–5.0.52 have an unauthenticated remote code execution in
- * the image handler (CVE-2026-102785, CVSS 10); the workspace supports nothing below the fix.
+ * Minimum YOOtheme Pro version: the latest stable release when 0.1.0 shipped, the only one tested.
+ * It also excludes 5.0.0–5.0.52, which have an unauthenticated remote code execution in the image
+ * handler (CVE-2026-102785, CVSS 10).
  * An unknown or malformed version fails closed.
  */
 final class ThemeVersion
 {
-    public const MINIMUM = '5.0.53';
+    public const MINIMUM = '5.0.58';
 
     public static function supported(mixed $version): bool
     {
@@ -19,7 +20,7 @@ final class ThemeVersion
             return false;
         }
 
-        // A pre-release of the minimum itself (5.0.53-beta) predates the fix.
+        // A pre-release of the minimum itself (5.0.58-beta) predates the release.
         return version_compare($version, self::MINIMUM, '>=');
     }
 

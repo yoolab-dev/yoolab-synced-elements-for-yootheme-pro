@@ -34,7 +34,6 @@ final class WpBlockStore implements BlockStore
             'no_found_rows' => true,
             'update_post_meta_cache' => false,
             'update_post_term_cache' => false,
-            'suppress_filters' => true,
         ]);
 
         return array_map(static fn(\WP_Post $post): array => ['id' => $post->ID, 'title' => $post->post_title], $posts);
@@ -92,7 +91,8 @@ final class WpBlockStore implements BlockStore
     public function duplicate(int $id): int
     {
         $post = $this->find($id);
-        if ($post === null || $post->post_type !== BlockPostType::TYPE || $post->post_status === 'trash') {
+        if ($post === null || $post->post_type !== BlockPostType::TYPE || $post->post_status === 'trash'
+            || !current_user_can('edit_post', $post->ID)) {
             return 0;
         }
 
@@ -117,7 +117,6 @@ final class WpBlockStore implements BlockStore
             'order' => 'ASC',
             'no_found_rows' => true,
             'update_post_term_cache' => false,
-            'suppress_filters' => true,
         ]);
     }
 

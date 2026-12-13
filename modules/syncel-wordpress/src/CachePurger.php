@@ -59,7 +59,7 @@ final class CachePurger
     private static function purge(int $id): void
     {
         if (has_action('litespeed_purge_post') !== false) {
-            do_action('litespeed_purge_post', $id);
+            do_action('litespeed_purge_post', $id); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- LiteSpeed Cache's own hook
         }
         if (function_exists('rocket_clean_post')) {
             rocket_clean_post($id);

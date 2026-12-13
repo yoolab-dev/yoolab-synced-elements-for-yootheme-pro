@@ -4,15 +4,17 @@ declare(strict_types=1);
 
 namespace SyncedElements;
 
+defined('_JEXEC') || defined('ABSPATH') || exit();
+
 /*
  * An instance of a synced element: the page stores only the block id and its own settings. The
  * block's layout is injected as this node's children while the page renders (preload, render
  * context only), so it is never written into the page and never shown in the page's builder tree.
  */
-$options = ['Pick a synced element' => ''];
+$syncel_options = ['Pick a synced element' => ''];
 // The list is only needed in the customizer; element.php also loads on visitor requests.
 if (\YOOtheme\app(\YOOtheme\Config::class)->get('app.isCustomizer')) {
-    $options = Picker::options(\YOOtheme\app(BlockStore::class)->all());
+    $syncel_options = Picker::options(\YOOtheme\app(BlockStore::class)->all());
 }
 
 return [
@@ -42,7 +44,7 @@ return [
             'label' => 'Synced element',
             'description' => 'Editing a synced element changes every page where it is placed. Use "Edit original" in the preview to open it.',
             'type' => 'select',
-            'options' => $options,
+            'options' => $syncel_options,
         ],
         'detach' => [
             'label' => 'Detach',

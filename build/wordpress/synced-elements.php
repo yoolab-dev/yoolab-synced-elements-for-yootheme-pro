@@ -35,7 +35,7 @@ add_action('after_setup_theme', function () {
         // No element, no output. Admins see why; the WARN is logged on admin requests only, so the
         // front end of an outdated site does not flood the log.
         if (is_admin()) {
-            error_log(ThemeVersion::logLine($version));
+            error_log(ThemeVersion::logLine($version)); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log -- structured ERROR line, admin only
             add_action('admin_notices', function () use ($version) {
                 if (!current_user_can('update_themes')) {
                     return;
@@ -43,7 +43,7 @@ add_action('after_setup_theme', function () {
                 printf(
                     '<div class="notice notice-error"><p>%s</p></div>',
                     esc_html(sprintf(
-                        'Synced Elements for YOOtheme Pro is inactive: YOOtheme Pro %1$s has a critical security vulnerability (CVE-2026-102785). Update YOOtheme Pro to %2$s or later.',
+                        'Synced Elements for YOOtheme Pro is inactive: it needs YOOtheme Pro %2$s or later, and this site runs %1$s. Update YOOtheme Pro.',
                         is_string($version) && $version !== '' ? $version : '(unknown version)',
                         ThemeVersion::MINIMUM,
                     )),

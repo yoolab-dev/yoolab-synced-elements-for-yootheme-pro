@@ -1,0 +1,69 @@
+=== Synced Elements for YOOtheme Pro ===
+Tags: yootheme, page builder, reusable blocks, synced, global
+Requires at least: 6.4
+Tested up to: 7.2
+Requires PHP: 8.3
+Stable tag: {{VERSION}}
+License: MIT
+License URI: https://opensource.org/license/mit
+
+Builder content stored once and placed on many pages: edit it in one place, and dynamic content still resolves against each page.
+
+== Description ==
+
+YOOtheme Pro's library saves a copy: once a section is placed on twenty pages, changing it means editing twenty pages. Synced Elements stores the content once and places a reference to it instead.
+
+* **Synced Element** builder element (in the "Yoolab" group of the element picker): pick a block by name, and the page shows the block's current content.
+* **Dynamic content follows the host page.** A block that shows "page title" or a posts loop resolves it against the page it is placed on, not against the block.
+* **Edit original:** in the customizer preview, a link opens the block in its own builder; closing it returns to the page you came from. Only users who may edit the block see the link.
+* **Appearance → Synced Elements:** every block with where it is used (pages, builder templates, library entries, other blocks). Create a block, import one from the YOOtheme library, duplicate it, or move it to the trash after a screen that lists its uses.
+* **Detach:** tick "Detach on save" on one instance to turn it into an ordinary copy that no longer follows the block.
+* **Caches:** saving, trashing or restoring a block cleans the cache of every page that uses it, including LiteSpeed Cache, WP Rocket, W3 Total Cache and WP Super Cache when active.
+
+Safety nets:
+
+* A block placed inside itself, nesting deeper than 5 levels, or a deleted or unpublished block renders nothing for visitors and shows a notice in the customizer.
+* Blocks do not show up in search or REST.
+* A page renders at most 200 synced elements, and missing ones write at most 20 log lines per request.
+* The plugin refuses to run below YOOtheme Pro 5.0.58, the version it is tested with (older 5.0 releases also include a known remote code execution flaw, CVE-2026-102785).
+
+Requires YOOtheme Pro 5.0.58 or newer (sold separately by YOOtheme GmbH).
+
+Synced Elements for YOOtheme Pro is not affiliated with or endorsed by YOOtheme GmbH. "YOOtheme" is a trademark of its owners.
+
+Source code and issues: https://github.com/lvl99pro/synced-elements-for-yootheme-pro
+
+== Installation ==
+
+1. Install and activate the plugin.
+2. Go to Appearance → Synced Elements, type a name under **New synced element** and click **Create and open in builder**, or import a section you already saved in the YOOtheme library. The block opens in the YOOtheme builder; build it and save.
+3. Edit any page with the YOOtheme builder, add the **Synced Element** element from the Yoolab group and pick the block.
+
+== Frequently Asked Questions ==
+
+= What happens to my pages if I deactivate or delete the plugin? =
+
+Placed blocks stop rendering (YOOtheme shows nothing for an element type it does not know). Deleting the plugin removes its index of where blocks are used and keeps the blocks themselves, so reinstalling brings everything back.
+
+= Can I change one page without changing the others? =
+
+Yes: tick "Detach on save" on that instance and save. The page keeps a copy of the block that you can edit freely after reloading the builder.
+
+= Does it work with page caches? =
+
+Yes. When a block changes, the plugin clears the cache of every page using it for the cache plugins listed above, and fires the `syncel/block_changed` action (block id, list of post ids) for any other cache.
+
+= Are blocks secret? =
+
+No. "Private" keeps a block off its own URL and out of search, but any active block can be shown on any page, and a user who can write page content could reference one. Do not put content in a block that some of your editors must not see.
+
+= Is there a Joomla version? =
+
+Planned for version 0.2.0.
+
+== Changelog ==
+
+The full changelog is in CHANGELOG.md on GitHub: https://github.com/lvl99pro/synced-elements-for-yootheme-pro/blob/main/CHANGELOG.md
+
+= 0.1.0 =
+* First release (WordPress): Synced Element builder element, Edit original, Appearance → Synced Elements screen with "Used in", import from the YOOtheme library, detach, cache purge, guards against loops and missing blocks.

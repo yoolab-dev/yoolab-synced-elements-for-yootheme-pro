@@ -22,6 +22,9 @@ final class AdminPage
     private const ACTIONS = ['new', 'import', 'duplicate', 'trash', 'reindex'];
 
     /** Fixed notices, picked by key from the redirect: request input is never echoed. */
+    /** HTML allowed in the "Used in" lists: links to the pages using a block. */
+    private const LINK_ONLY = ['a' => ['href' => true]];
+
     private const NOTICES = [
         'duplicated' => 'Synced element duplicated.',
         'trashed' => 'Synced element moved to the trash. Pages that placed it now show nothing there.',
@@ -46,7 +49,7 @@ final class AdminPage
             return;
         }
 
-        if (($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'POST') {
+        if (sanitize_text_field(wp_unslash((string) ($_SERVER['REQUEST_METHOD'] ?? 'GET'))) !== 'POST') {
             // Posts saved before the plugin was active: index them on the first visit.
             if (!get_option(UsageIndexer::INDEXED)) {
                 UsageIndexer::backfill();
@@ -78,7 +81,7 @@ final class AdminPage
                 return;
             case 'trash':
                 $post = $this->store->find(absint($_POST['syncel_block'] ?? 0));
-                $ok = $post !== null && $post->post_type === BlockPostType::TYPE && wp_trash_post($post->ID) instanceof \WP_Post;
+                $ok = $post !== null && $post->post_type === BlockPostType::TYPE && current_user_can('delete_post', $post->ID) && wp_trash_post($post->ID) instanceof \WP_Post;
                 $this->back($ok ? 'trashed' : 'failed');
 
                 return;
@@ -98,6 +101,7 @@ final class AdminPage
 
         echo '<div class="wrap"><h1>Synced Elements</h1>';
 
+        // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- only picks which screen to show; the trash itself is a nonce-checked POST
         $confirm = absint($_GET['syncel_trash'] ?? 0);
         $block = $confirm > 0 ? $this->store->find($confirm) : null;
         if ($block !== null && $block->post_type === BlockPostType::TYPE && $block->post_status !== 'trash') {
@@ -111,10 +115,11 @@ final class AdminPage
 
     private function renderList(): void
     {
+        // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- a key looked up in a fixed list of messages
         $notice = sanitize_key(wp_unslash((string) ($_GET['syncel_notice'] ?? '')));
         if (isset(self::NOTICES[$notice])) {
             $class = $notice === 'failed' ? 'notice-error' : 'notice-success';
-            echo '<div class="notice ' . $class . ' is-dismissible"><p>' . esc_html(self::NOTICES[$notice]) . '</p></div>';
+            echo '<div class="notice ' . esc_attr($class) . ' is-dismissible"><p>' . esc_html(self::NOTICES[$notice]) . '</p></div>';
         }
 
         echo '<p>' . esc_html('A synced element is designed once in the YOOtheme builder and placed on any page with the "Synced Element" element (group Yoolab). Editing it changes every place it is used.') . '</p>';
@@ -132,7 +137,7 @@ final class AdminPage
             $edit = $this->store->editUrl($post->ID, $this->url());
             echo '<tr><td><strong>' . esc_html($this->title($post)) . '</strong> <span class="description">#' . (int) $post->ID . '</span></td>'
                 . '<td>' . esc_html($post->post_status === 'private' || $post->post_status === 'publish' ? 'Active' : 'Not shown (' . $post->post_status . ')') . '</td>'
-                . '<td>' . ($uses !== [] ? implode(', ', $uses) : '—') . '</td>'
+                . '<td>' . ($uses !== [] ? wp_kses(implode(', ', $uses), self::LINK_ONLY) : '—') . '</td>'
                 . '<td>' . esc_html((string) $post->post_modified) . '</td><td>';
             if ($edit !== null) {
                 echo '<a class="button button-primary" href="' . esc_url($edit) . '">' . esc_html('Edit in builder') . '</a> ';
@@ -180,7 +185,7 @@ final class AdminPage
             echo '<p>' . esc_html('It is not placed anywhere.') . '</p>';
         } else {
             echo '<p>' . esc_html('It is placed here. These places will show nothing until it is restored from the trash:') . '</p><ul class="ul-disc"><li>'
-                . implode('</li><li>', $uses) . '</li></ul>';
+                . wp_kses(implode('</li><li>', $uses), self::LINK_ONLY + ['li' => []]) . '</li></ul>';
         }
         $this->button('trash', 'Move to trash', ['syncel_block' => (string) $block->ID], 'button button-primary button-link-delete');
         echo ' <a class="button" href="' . esc_url($this->url()) . '">' . esc_html('Cancel') . '</a>';
@@ -195,13 +200,24 @@ final class AdminPage
     private function uses(int $id, array $elsewhere): array
     {
         $uses = array_map(
-            fn(\WP_Post $p): string => ($link = get_permalink($p)) !== false
+            fn(\WP_Post $p): string => ($link = $this->link($p)) !== null
                 ? '<a href="' . esc_url($link) . '">' . esc_html($this->title($p)) . '</a>'
                 : esc_html($this->title($p)),
             UsageIndexer::posts($id),
         );
 
         return [...$uses, ...array_map('esc_html', $elsewhere[$id] ?? [])];
+    }
+
+    /** A block has no public page (its URL is a 404): link to its builder instead. */
+    private function link(\WP_Post $post): ?string
+    {
+        if ($post->post_type === BlockPostType::TYPE) {
+            return $this->store->editUrl($post->ID, $this->url());
+        }
+        $link = get_permalink($post);
+
+        return $link !== false ? $link : null;
     }
 
     private function import(string $key): int
