@@ -1,0 +1,214 @@
+<?php
+// Signatures only, for PHPStan: the Joomla classes this plugin calls (Joomla 5/6).
+
+namespace Joomla\Input {
+    class Input
+    {
+        public function getCmd(string $name, string $default = ''): string {}
+        public function getInt(string $name, int $default = 0): int {}
+        public function getMethod(): string {}
+    }
+}
+
+namespace Joomla\Registry {
+    class Registry
+    {
+        public function __construct(mixed $data = null) {}
+        public function get(string $path, mixed $default = null): mixed {}
+    }
+}
+
+namespace Joomla\Database {
+    final class ParameterType
+    {
+        public const INTEGER = 'int';
+        public const STRING = 'string';
+    }
+
+    interface QueryInterface
+    {
+        /** @param string|list<string> $columns */
+        public function select(string|array $columns): static;
+        public function update(string $table): static;
+        public function set(string $condition): static;
+        public function from(string $table, ?string $alias = null): static;
+        public function join(string $type, string $table, ?string $condition = null): static;
+        public function where(string $condition): static;
+        /** @param list<int|string> $values */
+        public function whereIn(string $key, array $values, string $dataType = 'int'): static;
+        public function order(string $columns): static;
+        public function bind(string $key, mixed &$value, string $dataType = 'string'): static;
+    }
+
+    interface DatabaseInterface
+    {
+        public function createQuery(): QueryInterface;
+        public function setQuery(QueryInterface|string $query, int $offset = 0, int $limit = 0): static;
+        public function loadObject(): ?\stdClass;
+        /** @return list<\stdClass> */
+        public function loadObjectList(): array;
+        public function loadResult(): mixed;
+        public function execute(): bool;
+        /** @return list<mixed> */
+        public function loadColumn(): array;
+        /**
+         * @param string|list<string> $name
+         * @return ($name is string ? string : list<string>)
+         */
+        public function quoteName(string|array $name, ?string $as = null): string|array;
+    }
+}
+
+namespace Joomla\CMS\User {
+    class User
+    {
+        public bool $guest = true;
+        public int $id = 0;
+        /** @return array<int, int|string> */
+        public function getAuthorisedGroups(): array {}
+        public function authorise(string $action, ?string $asset = null): bool {}
+    }
+
+    interface UserFactoryInterface
+    {
+        public function loadUserById(int $id): User;
+    }
+}
+
+namespace Joomla\CMS\Menu {
+    class MenuItem
+    {
+        public int $id = 0;
+    }
+
+    abstract class AbstractMenu
+    {
+        public function getActive(): ?MenuItem {}
+    }
+}
+
+namespace Joomla\CMS\Document {
+    class Document {}
+    class HtmlDocument extends Document {}
+}
+
+namespace Joomla\CMS\Application {
+    interface CMSApplicationInterface
+    {
+        public function enqueueMessage(string $msg, string $type = 'message'): void;
+    }
+
+    abstract class CMSApplication implements CMSApplicationInterface
+    {
+        public function isClient(string $identifier): bool {}
+        public function get(string $key, mixed $default = null): mixed {}
+        public function getDocument(): ?\Joomla\CMS\Document\Document {}
+        public function getInput(): \Joomla\Input\Input {}
+        public function getIdentity(): ?\Joomla\CMS\User\User {}
+        public function getBody(bool $asArray = false): string {}
+        public function setBody(string $content): static {}
+        public function redirect(string $url, int $status = 303): never {}
+        public function enqueueMessage(string $msg, string $type = 'message'): void {}
+    }
+
+    abstract class SiteApplication extends CMSApplication
+    {
+        public function getLanguage(): \Joomla\CMS\Language\Language {}
+        /** @param array<string, mixed> $options */
+        public function getMenu(?string $name = null, array $options = []): \Joomla\CMS\Menu\AbstractMenu {}
+    }
+}
+
+namespace Joomla\CMS\Language {
+    abstract class Text
+    {
+        public static function _(string $string): string {}
+    }
+
+    class Language
+    {
+        public function getTag(): string {}
+    }
+}
+
+namespace Joomla\CMS\Installer {
+    class InstallerAdapter {}
+}
+
+namespace Joomla\CMS {
+    abstract class Factory
+    {
+        public static function getApplication(): \Joomla\CMS\Application\CMSApplicationInterface {}
+        public static function getContainer(): \Psr\Container\ContainerInterface {}
+    }
+}
+
+namespace Psr\Container {
+    interface ContainerInterface
+    {
+        /**
+         * @template T of object
+         * @param class-string<T> $id
+         * @return T
+         */
+        public function get(string $id): mixed;
+    }
+}
+
+namespace Joomla\CMS\Session {
+    class Session
+    {
+        public static function checkToken(string $method = 'post'): bool {}
+        public static function getFormToken(bool $forceNew = false): string {}
+    }
+}
+
+namespace Joomla\CMS\Table {
+    class Content
+    {
+        public int $id;
+        public function __construct(\Joomla\Database\DatabaseInterface $db) {}
+        /** @param array<string, mixed> $src */
+        public function bind(array $src): bool {}
+        public function check(): bool {}
+        public function store(bool $updateNulls = false): bool {}
+        public function getError(): string {}
+    }
+}
+
+namespace Joomla\CMS\Event\Plugin {
+    class AjaxEvent
+    {
+        public function addResult(mixed $data): void {}
+    }
+}
+
+namespace Joomla\CMS\Plugin {
+    abstract class CMSPlugin
+    {
+    }
+}
+
+namespace Joomla\Event {
+    interface SubscriberInterface
+    {
+        /** @return array<string, string|array<int, mixed>> */
+        public static function getSubscribedEvents(): array;
+    }
+}
+
+namespace Joomla\CMS\Log {
+    class Log
+    {
+        public const ERROR = 8;
+
+        public static function add(string $entry, int $priority = 64, string $category = ''): void {}
+
+        /**
+         * @param array<string, mixed> $options
+         * @param list<string> $categories
+         */
+        public static function addLogger(array $options, int $priorities = 30719, array $categories = [], bool $exclude = false): void {}
+    }
+}
+

@@ -1,0 +1,130 @@
+<?php
+
+declare(strict_types=1);
+
+use SyncedElements\BlockStore;
+use SyncedElements\Resolver;
+
+/**
+ * @param array<int, string> $blocks block id => layout JSON
+ * @param list<string>       $log    receives the WARN lines
+ * @param array<int, int>    $reads  block id => store reads
+ */
+function resolver(array $blocks, array &$log = [], array &$reads = []): Resolver
+{
+    $store = new class ($blocks, $reads) implements BlockStore {
+        /** @param array<int, string> $blocks @param array<int, int> $reads */
+        public function __construct(private array $blocks, private array &$reads) {}
+
+        public function layout(int $id): ?string
+        {
+            $this->reads[$id] = ($this->reads[$id] ?? 0) + 1;
+
+            return $this->blocks[$id] ?? null;
+        }
+    };
+
+    return new Resolver(
+        $store,
+        static fn(string $json): ?object => is_object($node = json_decode($json)) ? $node : null,
+        static function (string $line) use (&$log): void {
+            $log[] = $line;
+        },
+    );
+}
+
+function instance(mixed $block): object
+{
+    return (object) ['type' => Resolver::TYPE, 'props' => ['block' => $block], 'children' => [(object) ['type' => 'stale']]];
+}
+
+const LAYOUT = '{"type":"layout","children":[{"type":"section","children":[]},{"type":"section","children":[]}]}';
+
+it('injects the children of a layout root', function () {
+    $node = instance(7);
+    resolver([7 => LAYOUT])->inject($node, ['path' => []]);
+
+    expect($node->children)->toHaveCount(2)
+        ->and($node->children[0]->type)->toBe('section')
+        ->and($node->props)->not->toHaveKey('error');
+});
+
+it('injects a non-layout root as the only child', function () {
+    $node = instance('7');
+    resolver([7 => '{"type":"headline","props":{"content":"Hi"}}'])->inject($node, []);
+
+    expect($node->children)->toHaveCount(1)
+        ->and($node->children[0]->type)->toBe('headline');
+});
+
+it('leaves an instance without a block empty and silent', function (mixed $block) {
+    $log = [];
+    $node = instance($block);
+    resolver([7 => LAYOUT], $log)->inject($node, []);
+
+    expect($node->children)->toBe([])
+        ->and($node->props)->not->toHaveKey('error')
+        ->and($log)->toBe([]);
+})->with([[null], [''], [0], [-3], ['7abc'], [[7]]]);
+
+it('marks a missing block and logs it once per request', function () {
+    $log = [];
+    $resolver = resolver([], $log);
+    $a = instance(9);
+    $b = instance(9);
+    $resolver->inject($a, []);
+    $resolver->inject($b, []);
+
+    expect($a->children)->toBe([])
+        ->and($a->props['error'])->toBe(Resolver::MISSING)
+        ->and($b->props['error'])->toBe(Resolver::MISSING)
+        ->and($log)->toBe(['event=syncel.block_unavailable level=WARN block=9 reason=missing']);
+});
+
+it('marks a block whose JSON does not load as missing', function () {
+    $node = instance(7);
+    resolver([7 => 'not json'])->inject($node, []);
+
+    expect($node->props['error'])->toBe(Resolver::MISSING);
+});
+
+it('refuses a block placed inside itself', function () {
+    $node = instance(7);
+    $path = [(object) ['type' => 'column'], instance(3), (object) ['type' => Resolver::TYPE, 'props' => (object) ['block' => 7]]];
+    resolver([7 => LAYOUT])->inject($node, ['path' => $path]);
+
+    expect($node->children)->toBe([])
+        ->and($node->props['error'])->toBe(Resolver::CYCLE);
+});
+
+it('stops at the maximum nesting depth', function () {
+    $path = array_map(static fn(int $id): object => instance($id), range(1, Resolver::MAX_DEPTH));
+    $node = instance(99);
+    resolver([99 => LAYOUT])->inject($node, ['path' => $path]);
+
+    expect($node->props['error'])->toBe(Resolver::DEPTH);
+
+    $ok = instance(99);
+    resolver([99 => LAYOUT])->inject($ok, ['path' => array_slice($path, 1)]);
+    expect($ok->children)->toHaveCount(2);
+});
+
+it('reads the store once per block but gives each instance its own tree', function () {
+    $reads = [];
+    $log = [];
+    $resolver = resolver([7 => LAYOUT], $log, $reads);
+    $a = instance(7);
+    $b = instance(7);
+    $resolver->inject($a, []);
+    $resolver->inject($b, []);
+
+    expect($reads)->toBe([7 => 1])
+        ->and($a->children[0])->not->toBe($b->children[0]);
+});
+
+it('writes the error into object props too', function () {
+    $node = (object) ['type' => Resolver::TYPE, 'props' => (object) ['block' => 5]];
+    resolver([])->inject($node, []);
+
+    expect($node->props->error)->toBe(Resolver::MISSING);
+});

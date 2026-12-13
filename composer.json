@@ -1,0 +1,46 @@
+{
+    "name": "synced-elements/syncel",
+    "description": "Synced Elements for YOOtheme Pro: builder content stored once, placed on many pages, edited in one place; dynamic content resolves against each host page.",
+    "type": "project",
+    "license": "MIT",
+    "require": {
+        "php": ">=8.3"
+    },
+    "require-dev": {
+        "laravel/pint": "1.32.3",
+        "pestphp/pest": "5.3.7",
+        "phpstan/phpstan": "2.4.0"
+    },
+    "autoload": {
+        "psr-4": {
+            "SyncedElements\\": "modules/syncel/src/",
+            "SyncedElements\\WordPress\\": "modules/syncel-wordpress/src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "SyncedElements\\Tests\\": "tests/"
+        }
+    },
+    "scripts": {
+        "lint": "taskset -c 0-7 pint --test",
+        "fix": "taskset -c 0-7 pint",
+        "analyse": "taskset -c 0-7 phpstan analyse --memory-limit=1G",
+        "test": "taskset -c 0-7 pest --testsuite=Unit",
+        "check": [
+            "@lint",
+            "@analyse",
+            "@test"
+        ]
+    },
+    "config": {
+        "platform": {
+            "php": "8.4.28"
+        },
+        "sort-packages": true,
+        "allow-plugins": {
+            "pestphp/pest-plugin": true
+        }
+    },
+    "minimum-stability": "stable"
+}

@@ -1,0 +1,22 @@
+parameters:
+    level: 8
+    phpVersion: 80300
+    paths:
+        - modules/syncel/src
+        - modules/syncel/bootstrap.php
+        - modules/syncel/elements/syncel_block/element.php
+        - modules/syncel/elements/syncel_block/templates
+        - modules/syncel-wordpress
+        - modules/syncel-joomla
+        - build/wordpress/synced-elements.php
+        - build/wordpress/uninstall.php
+        - build/joomla/script.php
+        - build/joomla/syncel.php
+    stubFiles:
+        - stubs/yootheme.stub
+        - stubs/wordpress.stub
+        - stubs/joomla.stub
+    scanFiles:
+        - stubs/yootheme.stub
+        - stubs/wordpress.stub
+        - stubs/joomla.stub
