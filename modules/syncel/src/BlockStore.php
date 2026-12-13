@@ -12,4 +12,13 @@ interface BlockStore
 {
     /** Builder JSON of a block, or null when it does not exist, is not a block or is not usable. */
     public function layout(int $id): ?string;
+
+    /** @return list<array{id: int, title: string}> blocks for the picker, by title */
+    public function all(): array;
+
+    /**
+     * Customizer URL that opens the block in the builder and comes back to the page being
+     * previewed; null when the block does not exist or the current user may not edit it.
+     */
+    public function editUrl(int $id): ?string;
 }

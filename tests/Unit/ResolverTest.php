@@ -22,6 +22,16 @@ function resolver(array $blocks, array &$log = [], array &$reads = []): Resolver
 
             return $this->blocks[$id] ?? null;
         }
+
+        public function all(): array
+        {
+            return [];
+        }
+
+        public function editUrl(int $id): ?string
+        {
+            return null;
+        }
     };
 
     return new Resolver(

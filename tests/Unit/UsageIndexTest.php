@@ -29,7 +29,12 @@ it('reads the layout from stored content', function () {
         ->and(UsageIndex::collect((object) []))->toBe([]);
 });
 
-it('only takes a layout comment at the start of the content', function () {
-    expect(LayoutJson::fromContent("\n<!-- {\"type\":\"layout\"} -->"))->toBe('{"type":"layout"}')
-        ->and(LayoutJson::fromContent('<p>x</p><!-- {"type":"layout"} -->'))->toBeNull();
+it('reads the layout where YOOtheme stores it on WordPress and Joomla', function () {
+    // WordPress, as saved by the builder (seen on YOOtheme Pro 5.0.56): rendered HTML first.
+    $wordpress = "<div class=\"uk-section\"><p>SYNCEL</p></div>\n<!--more-->\n<!-- {\"type\":\"layout\",\"version\":\"5.0.56\"} -->";
+
+    expect(LayoutJson::fromContent($wordpress))->toBe('{"type":"layout","version":"5.0.56"}')
+        ->and(LayoutJson::fromContent('<!-- {"type":"layout"} -->'))->toBe('{"type":"layout"}')
+        ->and(LayoutJson::fromContent('<p>No layout</p><!-- plain comment -->'))->toBeNull()
+        ->and(UsageIndex::fromContent("<p>x</p>\n<!--more-->\n<!-- {\"type\":\"layout\",\"children\":[{\"type\":\"syncel_block\",\"props\":{\"block\":5}}]} -->"))->toBe([5]);
 });

@@ -9,6 +9,12 @@ namespace SyncedElements;
  * block's layout is injected as this node's children while the page renders (preload, render
  * context only), so it is never written into the page and never shown in the page's builder tree.
  */
+$options = ['Pick a synced element' => ''];
+// The list is only needed in the customizer; element.php also loads on visitor requests.
+if (\YOOtheme\app(\YOOtheme\Config::class)->get('app.isCustomizer')) {
+    $options = Picker::options(\YOOtheme\app(BlockStore::class)->all());
+}
+
 return [
     'name' => Resolver::TYPE,
     'title' => 'Synced Element',
@@ -27,12 +33,11 @@ return [
         },
     ],
     'fields' => [
-        // A picker replaces the number field in M1 (same prop, so placed instances keep working).
         'block' => [
             'label' => 'Synced element',
-            'description' => 'Id of the synced element to show. Editing it changes every page where it is placed.',
-            'type' => 'number',
-            'attrs' => ['min' => 1],
+            'description' => 'Editing a synced element changes every page where it is placed. Use "Edit original" in the preview to open it.',
+            'type' => 'select',
+            'options' => $options,
         ],
         'margin_top' => '${builder.margin_top}',
         'margin_bottom' => '${builder.margin_bottom}',

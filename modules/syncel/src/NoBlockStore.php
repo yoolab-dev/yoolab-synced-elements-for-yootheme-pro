@@ -11,4 +11,14 @@ final class NoBlockStore implements BlockStore
     {
         return null;
     }
+
+    public function all(): array
+    {
+        return [];
+    }
+
+    public function editUrl(int $id): ?string
+    {
+        return null;
+    }
 }
