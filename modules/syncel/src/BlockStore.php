@@ -17,8 +17,9 @@ interface BlockStore
     public function all(): array;
 
     /**
-     * Customizer URL that opens the block in the builder and comes back to the page being
-     * previewed; null when the block does not exist or the current user may not edit it.
+     * Customizer URL that opens the block in the builder. Closing it goes to `$return`, or by
+     * default back to the page being previewed. Null when the block does not exist or the current
+     * user may not edit it.
      */
-    public function editUrl(int $id): ?string;
+    public function editUrl(int $id, string $return = ''): ?string;
 }

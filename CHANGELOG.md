@@ -16,4 +16,9 @@ All notable changes to this project are documented here. The format follows
   builder like a page. Only blocks of that type and in status private or publish render.
 - Guards: a block inside itself, nesting deeper than 5 levels and missing blocks render nothing
   for visitors and show a notice in the customizer; one structured WARN line per request.
+- Appearance → Synced Elements: every block with where it is used (pages, builder templates,
+  library entries, other blocks); create a block, import one from the YOOtheme library,
+  duplicate, move to the trash after a confirmation that lists its uses, rebuild the index.
+- "Used in" index: one post meta row per placed block, written on save; existing posts are
+  indexed on the first visit of the screen. Uninstall removes the index and keeps the blocks.
 - Refuses to run below YOOtheme Pro 5.0.53 (CVE-2026-102785), with an admin notice.

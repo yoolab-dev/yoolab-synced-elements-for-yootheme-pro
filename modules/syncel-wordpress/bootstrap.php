@@ -15,9 +15,14 @@ return [
     'actions' => [
         // Modules load on after_setup_theme, before init.
         'init' => [BlockPostType::class => '@register'],
+        'admin_menu' => [AdminPage::class => '@register'],
+        'save_post' => [UsageIndexer::class => [['@index', 10, 2]]],
     ],
 
     'services' => [
-        BlockStore::class => fn(): BlockStore => new WpBlockStore(),
+        WpBlockStore::class => fn(): WpBlockStore => new WpBlockStore(),
+        BlockStore::class => fn(WpBlockStore $store): BlockStore => $store,
+        AdminPage::class => fn(WpBlockStore $store): AdminPage => new AdminPage($store),
+        UsageIndexer::class => fn(): UsageIndexer => new UsageIndexer(),
     ],
 ];

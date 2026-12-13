@@ -17,7 +17,7 @@ final class NoBlockStore implements BlockStore
         return [];
     }
 
-    public function editUrl(int $id): ?string
+    public function editUrl(int $id, string $return = ''): ?string
     {
         return null;
     }

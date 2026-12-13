@@ -40,7 +40,7 @@ final class WpBlockStore implements BlockStore
         return array_map(static fn(\WP_Post $post): array => ['id' => $post->ID, 'title' => $post->post_title], $posts);
     }
 
-    public function editUrl(int $id): ?string
+    public function editUrl(int $id, string $return = ''): ?string
     {
         $post = $this->find($id);
 
@@ -57,16 +57,71 @@ final class WpBlockStore implements BlockStore
 
         $params = ['site' => $site, 'section' => 'builder'];
         // The customizer's close button goes to `return` (validated by YOOtheme with
-        // wp_validate_redirect): back to the builder of the page that placed the block.
-        if (is_singular() && ($current = get_queried_object_id()) > 0 && $current !== $post->ID
+        // wp_validate_redirect): by default back to the builder of the page that placed the block.
+        if ($return === '' && is_singular() && ($current = get_queried_object_id()) > 0 && $current !== $post->ID
             && ($page = get_permalink($current)) !== false) {
-            $params['return'] = Url::route('customizer', ['site' => $page, 'section' => 'builder']);
+            $return = Url::route('customizer', ['site' => $page, 'section' => 'builder']);
+        }
+        if ($return !== '') {
+            $params['return'] = $return;
         }
 
         return Url::route('customizer', $params);
     }
 
-    private function find(int $id): ?\WP_Post
+    /** Creates a private block holding a layout; returns its id, or 0 on failure. */
+    public function create(string $title, object $layout): int
+    {
+        $json = wp_json_encode($layout);
+        if ($json === false) {
+            return 0;
+        }
+
+        $id = wp_insert_post([
+            'post_type' => BlockPostType::TYPE,
+            'post_status' => 'private',
+            'post_title' => $title,
+            // wp_insert_post unslashes; slash so backslashes in the JSON survive.
+            'post_content' => wp_slash('<!-- ' . $json . ' -->'),
+        ], true);
+
+        return is_int($id) ? $id : 0;
+    }
+
+    /** Copy of a block (title + " (copy)"), private; 0 when the source is not a block. */
+    public function duplicate(int $id): int
+    {
+        $post = $this->find($id);
+        if ($post === null || $post->post_type !== BlockPostType::TYPE || $post->post_status === 'trash') {
+            return 0;
+        }
+
+        $copy = wp_insert_post([
+            'post_type' => BlockPostType::TYPE,
+            'post_status' => 'private',
+            'post_title' => $post->post_title . ' (copy)',
+            'post_content' => wp_slash($post->post_content),
+        ], true);
+
+        return is_int($copy) ? $copy : 0;
+    }
+
+    /** @return list<\WP_Post> every block that is not trashed, by title */
+    public function posts(): array
+    {
+        return get_posts([
+            'post_type' => BlockPostType::TYPE,
+            'post_status' => ['private', 'publish', 'draft', 'pending', 'future'],
+            'numberposts' => -1,
+            'orderby' => 'title',
+            'order' => 'ASC',
+            'no_found_rows' => true,
+            'update_post_term_cache' => false,
+            'suppress_filters' => true,
+        ]);
+    }
+
+    public function find(int $id): ?\WP_Post
     {
         $post = $id > 0 ? get_post($id) : null;
 

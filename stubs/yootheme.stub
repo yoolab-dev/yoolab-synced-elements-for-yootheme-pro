@@ -37,6 +37,11 @@ interface Translator
     public function addResource($resource, ?string $locale = null): self;
 }
 
+abstract class Storage
+{
+    public function get(string $key, mixed $default = null): mixed {}
+}
+
 class Metadata
 {
     /** @param string|array<string, mixed> $value */

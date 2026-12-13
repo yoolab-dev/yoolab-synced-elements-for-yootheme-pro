@@ -38,3 +38,25 @@ it('reads the layout where YOOtheme stores it on WordPress and Joomla', function
         ->and(LayoutJson::fromContent('<p>No layout</p><!-- plain comment -->'))->toBeNull()
         ->and(UsageIndex::fromContent("<p>x</p>\n<!--more-->\n<!-- {\"type\":\"layout\",\"children\":[{\"type\":\"syncel_block\",\"props\":{\"block\":5}}]} -->"))->toBe([5]);
 });
+
+it('finds blocks placed in builder templates and library entries', function () {
+    $templates = [
+        't1' => ['name' => 'Single post', 'type' => 'single-post', 'layout' => ['type' => 'layout', 'children' => [
+            ['type' => 'section', 'children' => [['type' => 'row', 'children' => [['type' => 'column', 'children' => [
+                ['type' => 'syncel_block', 'props' => ['block' => 7]],
+            ]]]]]],
+        ]]],
+        't2' => ['name' => 'Archive', 'layout' => ['type' => 'layout', 'children' => []]],
+    ];
+    $library = [
+        'lib1' => ['type' => 'syncel_block', 'name' => 'Footer preset', 'props' => ['block' => 7]],
+        'lib2' => ['type' => 'section', 'name' => 'Promo', 'children' => [['type' => 'row', 'children' => [['type' => 'column', 'children' => [
+            ['type' => 'syncel_block', 'props' => ['block' => 9]],
+        ]]]]]],
+    ];
+
+    expect(UsageIndex::inStorage($templates, $library))->toBe([
+        7 => ['Template: Single post', 'Library: Footer preset'],
+        9 => ['Library: Promo'],
+    ])->and(UsageIndex::inStorage(null, null))->toBe([]);
+});

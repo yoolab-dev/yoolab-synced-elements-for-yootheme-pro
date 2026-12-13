@@ -42,4 +42,35 @@ final class UsageIndex
 
         return is_object($layout) ? self::collect($layout) : [];
     }
+
+    /**
+     * Builder templates and library entries placing each block: block id => list of labels.
+     *
+     * @param mixed $templates YOOtheme storage `templates` (id => {name, layout, ...})
+     * @param mixed $library   YOOtheme storage `library` (id => node with a name)
+     * @return array<int, list<string>>
+     */
+    public static function inStorage(mixed $templates, mixed $library): array
+    {
+        $uses = [];
+
+        foreach (is_iterable($templates) ? $templates : [] as $template) {
+            $template = is_array($template) || is_object($template) ? (array) $template : [];
+            $layout = Library::toLayout($template['layout'] ?? null);
+            $name = is_string($template['name'] ?? null) ? $template['name'] : 'Untitled';
+            foreach ($layout !== null ? UsageIndex::collect($layout) : [] as $id) {
+                $uses[$id][] = "Template: {$name}";
+            }
+        }
+
+        $names = array_column(Library::entries($library), 'name', 'id');
+        foreach (is_iterable($library) ? $library : [] as $key => $node) {
+            $layout = Library::toLayout($node);
+            foreach ($layout !== null ? UsageIndex::collect($layout) : [] as $id) {
+                $uses[$id][] = 'Library: ' . ($names[(string) $key] ?? (string) $key);
+            }
+        }
+
+        return $uses;
+    }
 }

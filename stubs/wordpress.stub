@@ -8,6 +8,7 @@ final class WP_Post
     public string $post_status;
     public string $post_title;
     public string $post_content;
+    public string $post_modified;
 }
 
 final class WP_Term
@@ -32,6 +33,18 @@ final class WP_Roles
 {
     /** @return array<string, string> */
     public function get_names(): array {}
+}
+
+class wpdb
+{
+    public string $posts;
+
+    public function prepare(string $query, mixed ...$args): string {}
+
+    public function esc_like(string $text): string {}
+
+    /** @return list<string> */
+    public function get_col(?string $query = null, int $x = 0): array {}
 }
 
 class WP_Error
@@ -123,7 +136,8 @@ function get_posts(array $args = []): array {}
 function get_post_ancestors(int|WP_Post $post): array {}
 /**
  * @param array<string, mixed> $args
- * @return array<string, WP_Post_Type> */
+ * @return ($output is 'names' ? array<string, string> : array<string, WP_Post_Type>)
+ */
 function get_post_types(array $args = [], string $output = 'names'): array {}
 /**
  * @param array<string, mixed> $args
@@ -146,4 +160,27 @@ function get_the_title(int|WP_Post $post = 0): string {}
 
 function get_term(int $term, string $taxonomy = ''): WP_Term|WP_Error|null {}
 
-
+function absint(mixed $maybeint): int {}
+function add_post_meta(int $post_id, string $meta_key, mixed $meta_value, bool $unique = false): int|false {}
+function delete_post_meta(int $post_id, string $meta_key, mixed $meta_value = ''): bool {}
+function delete_post_meta_by_key(string $post_meta_key): bool {}
+function get_post_meta(int $post_id, string $key = '', bool $single = false): mixed {}
+/** @param string|array<string, mixed> $key */
+function add_query_arg(string|array $key, mixed ...$args): string {}
+function esc_attr(string $text): string {}
+function sanitize_key(string $key): string {}
+function sanitize_text_field(string $str): string {}
+function wp_is_post_autosave(int|WP_Post $post): int|false {}
+function wp_json_encode(mixed $value, int $flags = 0, int $depth = 512): string|false {}
+/**
+ * @template T
+ * @param T $value
+ * @return T
+ */
+function wp_slash(mixed $value): mixed {}
+/**
+ * @template T
+ * @param T $value
+ * @return T
+ */
+function wp_unslash(mixed $value): mixed {}

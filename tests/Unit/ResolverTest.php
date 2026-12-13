@@ -28,7 +28,7 @@ function resolver(array $blocks, array &$log = [], array &$reads = []): Resolver
             return [];
         }
 
-        public function editUrl(int $id): ?string
+        public function editUrl(int $id, string $return = ''): ?string
         {
             return null;
         }

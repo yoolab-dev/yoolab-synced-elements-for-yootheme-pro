@@ -45,6 +45,23 @@ Open the customizer on `syncel-it-alpha` with `section=builder` and check:
 | `syncel-it-bravo` preview | notice "Synced element #999999 is not available…" |
 | Visitor view | no Edit original button, no notice |
 
+## Library screen (Appearance → Synced Elements)
+
+Seed one entry of YOOtheme's library and one builder template that places the CTA block, e.g.
+with `wp eval` through `YOOtheme\app(YOOtheme\Storage::class)->set('library.syncelit', …)` and
+`->set('templates.syncelit', …)`; delete both keys afterwards.
+
+| Step | Expected |
+|---|---|
+| First visit | backfill runs once (`syncel_indexed` = 1) |
+| List | every block with status ("Active" / "Not shown (draft)") and **Used in**: pages, templates (`Template: …`), library entries (`Library: …`) and blocks placed in other blocks |
+| Import and open in builder | a new private block holding the library entry (wrapped in a layout) opens in its builder; Close returns to the screen |
+| Create and open in builder | a new block opens on YOOtheme's "New Layout" screen, like any new page |
+| Duplicate | "Title (copy)" appears |
+| Move to trash… | a confirmation lists every place using it; confirming trashes it; host pages render `<!-- syncel: missing -->` |
+| Rebuild "Used in" index | notice "The "Used in" index was rebuilt." |
+| POST with a bad nonce | 403; logged out: redirect to the login |
+
 ## Last run
 
 2026-12-13, YOOtheme Pro 5.0.56, WordPress sandbox, PHP 8.4.28:
@@ -53,3 +70,6 @@ Open the customizer on `syncel-it-alpha` with `section=builder` and check:
 - builder UI rows: all passed. Only console error: YOOtheme's own `customizer.js` "unload is not
   allowed" policy message. Edit original found that WordPress stores the layout **after** the
   rendered HTML and `<!--more-->`; the reader was fixed to match YOOtheme's own pattern.
+- library screen rows (M2): all passed. Found and fixed: `get_posts(['post_type' => 'any'])`
+  skips types excluded from search, so a block placed inside another block was missing from
+  "Used in".
