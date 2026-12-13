@@ -62,6 +62,17 @@ with `wp eval` through `YOOtheme\app(YOOtheme\Storage::class)->set('library.sync
 | Rebuild "Used in" index | notice "The "Used in" index was rebuilt." |
 | POST with a bad nonce | 403; logged out: redirect to the login |
 
+## Detach and cache purge (M3)
+
+| Step | Expected |
+|---|---|
+| Alpha builder → element → tick **Detach on save** → Save Layout | `post_content` holds a `fragment` with the block's rows, no `syncel_block`; visitor output keeps the content without `data-syncel-block`; Alpha leaves the "Used in" index |
+| Reopen the builder | a "Sublayout" card instead of "Synced Element" |
+| Change the block | Bravo shows the change, Alpha does not |
+| A block placed in a block placed on a page (`wp eval`: block "outer" holding the CTA, page "nested" holding outer) | the page renders the CTA through both levels |
+| Listen to `syncel/block_changed`, then update, trash and restore the CTA in one request | **one** event: `block=<cta> posts=<outer>,<bravo>,<alpha>,<nested>` |
+| Restore the CTA from the trash | status back to `private` (WordPress would make it a draft, which renders nothing) |
+
 ## Last run
 
 2026-12-13, YOOtheme Pro 5.0.56, WordPress sandbox, PHP 8.4.28:
@@ -73,3 +84,6 @@ with `wp eval` through `YOOtheme\app(YOOtheme\Storage::class)->set('library.sync
 - library screen rows (M2): all passed. Found and fixed: `get_posts(['post_type' => 'any'])`
   skips types excluded from search, so a block placed inside another block was missing from
   "Used in".
+- detach and purge rows (M3): all passed. Found and fixed: trash/restore fire save_post too
+  (5 events for 3 changes, now one per block at shutdown), and WordPress 5.6+ restores trashed
+  posts as drafts (now the previous status for blocks).

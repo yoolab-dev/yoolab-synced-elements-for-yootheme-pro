@@ -21,4 +21,11 @@ All notable changes to this project are documented here. The format follows
   duplicate, move to the trash after a confirmation that lists its uses, rebuild the index.
 - "Used in" index: one post meta row per placed block, written on save; existing posts are
   indexed on the first visit of the screen. Uninstall removes the index and keeps the blocks.
+- Detach: tick "Detach on save" on an instance; the save replaces it with a Sublayout holding a
+  copy of the block's rows, and the page stops following the block (reload the builder to edit
+  the copy).
+- Cache purge: saving, trashing or restoring a block cleans the post cache of every page using
+  it (also through blocks placed in blocks), purges LiteSpeed Cache, WP Rocket, W3 Total Cache
+  and WP Super Cache when active, and fires `syncel/block_changed` once per block and request.
+- A block restored from the trash keeps its previous status instead of becoming a draft.
 - Refuses to run below YOOtheme Pro 5.0.53 (CVE-2026-102785), with an admin notice.

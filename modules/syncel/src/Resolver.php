@@ -77,6 +77,77 @@ final class Resolver
         $this->warn($id, $error);
     }
 
+    /**
+     * Detach on save: when the instance is marked `detach`, turn it into a plain Sublayout holding
+     * a copy of the block's rows, so the page keeps the content and stops following the block.
+     *
+     * Runs as the `preload` transform in the `save` context: the stored page gets the copy, while
+     * the open builder keeps showing the instance until it is reloaded (YOOtheme's save does not
+     * send the layout back). A missing or cyclic block keeps the reference and drops the mark.
+     *
+     * @param array<string, mixed> $params
+     */
+    public function detach(\stdClass $node, array $params): void
+    {
+        if (!Node::prop($node, 'detach')) {
+            return;
+        }
+
+        $id = Node::blockId($node);
+        $json = $id > 0 && $this->guard($id, $params['path'] ?? []) === null ? $this->json($id) : null;
+        $block = $json !== null ? ($this->load)($json) : null;
+
+        if (!is_object($block)) {
+            self::unsetProps($node, ['detach', 'error']);
+
+            return;
+        }
+
+        $node->type = 'fragment';
+        $node->children = self::rows($block);
+        self::unsetProps($node, ['block', 'detach', 'error']);
+    }
+
+    /**
+     * The block's content as Sublayout rows. Sections become their rows (section settings such as
+     * the background are not kept); a row stays; an element gets a row and a column.
+     *
+     * @return list<object>
+     */
+    private static function rows(object $block): array
+    {
+        return match (Node::type($block)) {
+            'layout' => array_merge(...array_map(
+                static fn(object $child): array => Node::type($child) === 'section' ? Node::children($child) : self::rows($child),
+                Node::children($block),
+            ) ?: [[]]),
+            'section' => Node::children($block),
+            'row' => [$block],
+            'column' => [(object) ['type' => 'row', 'children' => [$block]]],
+            default => [(object) ['type' => 'row', 'children' => [(object) ['type' => 'column', 'children' => [$block]]]]],
+        };
+    }
+
+    /** @param list<string> $keys */
+    private static function unsetProps(\stdClass $node, array $keys): void
+    {
+        if (is_object($node->props ?? null)) {
+            foreach ($keys as $key) {
+                unset($node->props->{$key});
+            }
+
+            return;
+        }
+
+        if (is_array($node->props ?? null)) {
+            $props = $node->props;
+            foreach ($keys as $key) {
+                unset($props[$key]);
+            }
+            $node->props = $props;
+        }
+    }
+
     /** @param mixed $path ancestors of the instance, nearest first */
     private function guard(int $id, mixed $path): ?string
     {

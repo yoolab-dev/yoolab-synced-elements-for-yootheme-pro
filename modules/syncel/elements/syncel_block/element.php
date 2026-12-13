@@ -26,10 +26,15 @@ return [
     'templates' => ['render' => __DIR__ . '/templates/template.php'],
     'transforms' => [
         'preload' => static function (object $node, array $params): void {
-            // Nodes are decoded JSON; another node class would render nothing rather than fail.
-            if (($params['context'] ?? null) === 'render' && $node instanceof \stdClass) {
-                \YOOtheme\app(Resolver::class)->inject($node, $params);
+            // Nodes are decoded JSON; another node class is left alone rather than fail.
+            if (!$node instanceof \stdClass) {
+                return;
             }
+            match ($params['context'] ?? null) {
+                'render' => \YOOtheme\app(Resolver::class)->inject($node, $params),
+                'save' => \YOOtheme\app(Resolver::class)->detach($node, $params),
+                default => null,
+            };
         },
     ],
     'fields' => [
@@ -38,6 +43,12 @@ return [
             'description' => 'Editing a synced element changes every page where it is placed. Use "Edit original" in the preview to open it.',
             'type' => 'select',
             'options' => $options,
+        ],
+        'detach' => [
+            'label' => 'Detach',
+            'description' => 'On the next save, replace this element with a copy of the synced element as a Sublayout: this page stops following the original. Reload the builder after saving to edit the copy. Section settings such as backgrounds are not copied.',
+            'type' => 'checkbox',
+            'text' => 'Detach on save',
         ],
         'margin_top' => '${builder.margin_top}',
         'margin_bottom' => '${builder.margin_bottom}',
@@ -57,7 +68,7 @@ return [
         'default' => [
             'type' => 'tabs',
             'fields' => [
-                ['title' => 'Content', 'fields' => ['block']],
+                ['title' => 'Content', 'fields' => ['block', 'detach']],
                 ['title' => 'Settings', 'fields' => ['margin_top', 'margin_bottom', 'maxwidth', 'block_align', 'visibility']],
                 '${builder.advanced}',
             ],

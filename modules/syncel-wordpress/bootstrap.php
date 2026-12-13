@@ -17,6 +17,14 @@ return [
         'init' => [BlockPostType::class => '@register'],
         'admin_menu' => [AdminPage::class => '@register'],
         'save_post' => [UsageIndexer::class => [['@index', 10, 2]]],
+        // After the block is stored; the pages using it are found through the index.
+        'save_post_' . BlockPostType::TYPE => [CachePurger::class => [['@changed', 20]]],
+        'trashed_post' => [CachePurger::class => '@changed'],
+        'untrashed_post' => [CachePurger::class => '@changed'],
+    ],
+
+    'filters' => [
+        'wp_untrash_post_status' => [BlockPostType::class => [['@untrashStatus', 10, 3]]],
     ],
 
     'services' => [
@@ -24,5 +32,7 @@ return [
         BlockStore::class => fn(WpBlockStore $store): BlockStore => $store,
         AdminPage::class => fn(WpBlockStore $store): AdminPage => new AdminPage($store),
         UsageIndexer::class => fn(): UsageIndexer => new UsageIndexer(),
+        CachePurger::class => fn(): CachePurger => new CachePurger(),
+        BlockPostType::class => fn(): BlockPostType => new BlockPostType(),
     ],
 ];

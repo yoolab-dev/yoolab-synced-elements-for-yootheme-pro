@@ -138,3 +138,51 @@ it('writes the error into object props too', function () {
 
     expect($node->props->error)->toBe(Resolver::MISSING);
 });
+
+const TWO_SECTIONS = '{"type":"layout","children":[{"type":"section","props":{"style":"primary"},"children":[{"type":"row","children":[]}]},{"type":"section","children":[{"type":"row","children":[]},{"type":"row","children":[]}]}]}';
+
+function marked(int $block, array $extra = []): stdClass
+{
+    return (object) ['type' => Resolver::TYPE, 'props' => ['block' => $block, 'detach' => true, 'class' => 'keep'] + $extra];
+}
+
+it('detaches an instance into a Sublayout holding the block rows', function () {
+    $node = marked(7, ['error' => 'missing']);
+    resolver([7 => TWO_SECTIONS])->detach($node, []);
+
+    expect($node->type)->toBe('fragment')
+        ->and($node->children)->toHaveCount(3)
+        ->and($node->children[0]->type)->toBe('row')
+        ->and($node->props)->toBe(['class' => 'keep']);
+});
+
+it('detaches a single element block into a row and a column', function () {
+    $node = marked(7);
+    resolver([7 => '{"type":"button","props":{"content":"Go"}}'])->detach($node, []);
+
+    expect($node->type)->toBe('fragment')
+        ->and($node->children[0]->type)->toBe('row')
+        ->and($node->children[0]->children[0]->type)->toBe('column')
+        ->and($node->children[0]->children[0]->children[0]->type)->toBe('button');
+});
+
+it('leaves an unmarked instance as a reference on save', function () {
+    $node = (object) ['type' => Resolver::TYPE, 'props' => ['block' => 7]];
+    resolver([7 => TWO_SECTIONS])->detach($node, []);
+
+    expect($node->type)->toBe(Resolver::TYPE)
+        ->and($node)->not->toHaveProperty('children');
+});
+
+it('keeps the reference and drops the mark when the block is missing or cyclic', function () {
+    $missing = marked(9);
+    resolver([])->detach($missing, []);
+
+    $cyclic = marked(7);
+    resolver([7 => TWO_SECTIONS])->detach($cyclic, ['path' => [(object) ['type' => Resolver::TYPE, 'props' => ['block' => 7]]]]);
+
+    expect($missing->type)->toBe(Resolver::TYPE)
+        ->and($missing->props)->toBe(['block' => 9, 'class' => 'keep'])
+        ->and($cyclic->type)->toBe(Resolver::TYPE)
+        ->and($cyclic->props)->not->toHaveKey('detach');
+});

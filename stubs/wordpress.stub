@@ -184,3 +184,10 @@ function wp_slash(mixed $value): mixed {}
  * @return T
  */
 function wp_unslash(mixed $value): mixed {}
+function wp_is_post_revision(int|WP_Post $post): int|false {}
+function clean_post_cache(int|WP_Post $post): void {}
+function do_action(string $hook_name, mixed ...$arg): void {}
+function has_action(string $hook_name, callable|false $callback = false): bool|int {}
+function rocket_clean_post(int $post_id): bool {}
+function w3tc_flush_post(int $post_id): void {}
+function wpsc_delete_post_cache(int $id): void {}

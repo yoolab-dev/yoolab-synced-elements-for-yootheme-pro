@@ -38,6 +38,18 @@ final class BlockPostType
         ]);
     }
 
+    /**
+     * Hooked on `wp_untrash_post_status`. WordPress restores trashed posts as drafts (since 5.6),
+     * and a draft block renders nothing: every page using it would go blank. Restore the status it
+     * had before the trash instead.
+     */
+    public static function untrashStatus(string $newStatus, int $postId, string $previousStatus): string
+    {
+        return get_post_type($postId) === self::TYPE && in_array($previousStatus, self::STATUSES, true)
+            ? $previousStatus
+            : $newStatus;
+    }
+
     /** Whether a post may be rendered as a block: our type only, usable statuses only. */
     public static function accepts(string $type, string $status): bool
     {
