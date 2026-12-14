@@ -27,6 +27,8 @@ class Builder
 class Config
 {
     public function get(string $key, mixed $default = null): mixed {}
+
+    public function set(string $key, mixed $value): void {}
 }
 
 interface Translator
@@ -90,7 +92,7 @@ class Request
 
 class Response
 {
-    public function withJson(mixed $data): static {}
+    public function withJson(mixed $data, ?int $status = null): static {}
 }
 
 namespace YOOtheme\View;
