@@ -23,11 +23,8 @@ function replacement(node, id) {
         case 'section':
             // Marked: at render, SectionUnwrap replaces this wrapper with the block's own sections.
             return { type: 'section', props: { syncel_wrap: true }, children: [{ type: 'row', children: [{ type: 'column', children: [instance] }] }] };
-        case 'row':
-            return { type: 'row', children: [{ type: 'column', children: [instance] }] };
-        case 'column':
-            return { type: 'column', props: { ...(node.props ?? {}) }, children: [instance] };
         default:
+            // An element. YOOtheme 5.0.58 offers "Save in Library" only on sections and elements.
             return instance;
     }
 }
@@ -42,13 +39,15 @@ function ask(defaultTitle) {
                 <h2 class="uk-modal-title">Save</h2>
                 <p>Save a copy in the YOOtheme library, or turn it into a synced element: stored once, and every page that shows it changes when you edit it.</p>
                 <label class="uk-form-label" for="syncel-convert-title">Name of the synced element</label>
-                <input id="syncel-convert-title" class="uk-input" type="text" value="${esc(defaultTitle)}">
+                <input id="syncel-convert-title" class="uk-input" type="text" maxlength="200" value="${esc(defaultTitle)}">
             </div>
-            <div class="uk-modal-footer uk-text-right">
-                <button class="uk-button uk-button-text uk-margin-right" type="button" data-syncel="cancel">Cancel</button>
+            <div class="uk-modal-footer uk-flex uk-flex-right uk-flex-middle uk-flex-wrap" style="gap: 10px 20px">
+                <button class="uk-button uk-button-text" type="button" data-syncel="cancel">Cancel</button>
                 <button class="uk-button uk-button-default" type="button" data-syncel="library">Save in Library</button>
                 <button class="uk-button uk-button-primary" type="button" data-syncel="convert">Convert to synced element</button>
             </div>`, { stack: true });
+        // Three buttons do not fit the default 600px dialog; 750px keeps them on one line.
+        dialog.$el.querySelector('.uk-modal-dialog')?.classList.add('uk-width-2xlarge');
         dialog.$el.addEventListener('click', (e) => {
             const action = e.target.closest('[data-syncel]')?.dataset.syncel;
             if (!action) return;

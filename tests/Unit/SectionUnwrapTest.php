@@ -39,3 +39,12 @@ it('keeps the nesting when it should', function (object $node) {
     'block is an element' => fn() => wrapper([SectionUnwrap::MARK => true], [(object) ['type' => 'headline']]),
     'instance next to other content' => fn() => wrapper([SectionUnwrap::MARK => true], [section('A')], [(object) ['type' => 'text']]),
 ]);
+
+it('leaves a block alone while it is edited in its own builder', function () {
+    $layout = SyncedElements\Library::toLayout((object) ['type' => 'headline']);
+    $section = $layout->children[0];
+    SectionUnwrap::apply($section);
+
+    expect($section->type)->toBe('section')
+        ->and($section->children[0]->children[0]->children[0]->type)->toBe('headline');
+});

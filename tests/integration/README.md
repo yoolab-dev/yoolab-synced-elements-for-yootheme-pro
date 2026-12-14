@@ -87,3 +87,21 @@ with `wp eval` through `YOOtheme\app(YOOtheme\Storage::class)->set('library.sync
 - detach and purge rows (M3): all passed. Found and fixed: trash/restore fire save_post too
   (5 events for 3 changes, now one per block at shutdown), and WordPress 5.6+ restores trashed
   posts as drafts (now the previous status for blocks).
+
+## Convert to synced element (builder)
+
+On a page with a section of elements, click **Save in Library** on an element, then on a section.
+
+| Step | Expected |
+|---|---|
+| Dialog | title "Save", a name field, Cancel / Save in Library / Convert to synced element on one line |
+| Save in Library | YOOtheme's own "Save Element Preset" dialog, unchanged |
+| Convert (element) | the element is replaced by a "Synced Element" card; a private block holds it; success notification |
+| Convert (section) | the section is replaced by a section holding one "Synced Element" card |
+| Save Layout, visitor view | same look as before; no section inside another; no Edit original |
+| Preview → Edit original | the block's builder; Close returns to the page's builder |
+
+Route (`POST admin-ajax.php?action=yootheme&yootheme=syncel/convert`, JSON `{node, title}`): admin with
+the `X-XSRF-Token` nonce → 200 `{id, title}`; no or bad token → 401; editor → 403; `layout`, a
+`syncel_block`, a non-identifier type or a node over 1 MB → 400. Rows and columns have no
+"Save in Library" icon in YOOtheme 5.0.58, so they cannot be converted.
