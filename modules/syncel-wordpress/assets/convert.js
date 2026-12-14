@@ -21,7 +21,8 @@ function replacement(node, id) {
     const instance = { type: TYPE, props: { block: id } };
     switch (node.type) {
         case 'section':
-            return { type: 'section', children: [{ type: 'row', children: [{ type: 'column', children: [instance] }] }] };
+            // Marked: at render, SectionUnwrap replaces this wrapper with the block's own sections.
+            return { type: 'section', props: { syncel_wrap: true }, children: [{ type: 'row', children: [{ type: 'column', children: [instance] }] }] };
         case 'row':
             return { type: 'row', children: [{ type: 'column', children: [instance] }] };
         case 'column':

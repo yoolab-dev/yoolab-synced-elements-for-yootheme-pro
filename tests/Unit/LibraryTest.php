@@ -52,3 +52,9 @@ it('never changes the caller data', function () {
 
     expect($node->name)->toBe('Keep me');
 });
+
+it('marks the section it adds around an element', function () {
+    $layout = SyncedElements\Library::toLayout((object) ['type' => 'headline']);
+
+    expect($layout->children[0]->props->{SyncedElements\SectionUnwrap::MARK})->toBeTrue();
+});

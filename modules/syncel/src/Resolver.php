@@ -80,7 +80,7 @@ final class Resolver
 
             if (is_object($block)) {
                 ++$this->injected;
-                $node->children = Node::type($block) === 'layout' ? Node::children($block) : [$block];
+                $node->children = self::content(Node::type($block) === 'layout' ? Node::children($block) : [$block]);
 
                 return;
             }
@@ -141,6 +141,23 @@ final class Resolver
             'column' => [(object) ['type' => 'row', 'children' => [$block]]],
             default => [(object) ['type' => 'row', 'children' => [(object) ['type' => 'column', 'children' => [$block]]]]],
         };
+    }
+
+    /**
+     * An element block (an element or preset turned into a block) is stored in a section, row and
+     * column added by Library::toLayout and marked there; an instance sits in a column, so it shows
+     * that column's elements instead of a section inside a column.
+     *
+     * @param list<object> $children
+     * @return list<object>
+     */
+    private static function content(array $children): array
+    {
+        $section = count($children) === 1 && Node::type($children[0]) === 'section' && Node::prop($children[0], SectionUnwrap::MARK) ? $children[0] : null;
+        $rows = $section !== null ? Node::children($section) : [];
+        $columns = count($rows) === 1 ? Node::children($rows[0]) : [];
+
+        return count($columns) === 1 && Node::type($columns[0]) === 'column' ? Node::children($columns[0]) : $children;
     }
 
     /** @param list<string> $keys */
