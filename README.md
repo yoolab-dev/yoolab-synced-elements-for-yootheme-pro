@@ -1,6 +1,6 @@
 # Yoolab Synced Elements for YOOtheme Pro
 
-**Status:** 0.2.0 released for WordPress. Joomla support is ready on this branch and ships in 0.3.0.
+**Status:** 0.3.0, for WordPress and Joomla.
 
 | Works | Not yet |
 |---|---|

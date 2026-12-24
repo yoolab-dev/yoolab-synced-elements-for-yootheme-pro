@@ -6,6 +6,11 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-24
+
+Adds Joomla. Tested with Joomla 6.2.2 and 5.4.12 and with WordPress 7.2, each with YOOtheme Pro
+5.0.60. Upgrading on WordPress keeps the blocks, the pages and the settings.
+
 ### Added
 
 - **Joomla support** (5.4.12 or later, 6.2.2 or later), with the same features as on WordPress: the

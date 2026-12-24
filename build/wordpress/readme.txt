@@ -67,6 +67,10 @@ Yes, from version 0.3.0, for Joomla 5.4 and 6. It is a separate package on GitHu
 
 The full changelog is in CHANGELOG.md on GitHub: https://github.com/yoolab-dev/yoolab-synced-elements-for-yootheme-pro/blob/main/CHANGELOG.md
 
+= 0.3.0 =
+* Joomla support, as a separate package on GitHub.
+* Clearer notice in the builder preview when a synced element is unavailable.
+
 = 0.2.0 =
 * New: convert a section or an element into a synced element inside the builder.
 * Converted sections and imported presets render without an extra section around them.
