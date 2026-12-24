@@ -45,23 +45,22 @@ stage() {
     for module in "$@"; do
         cp -R "$root/modules/$module" "$dir/modules/"
     done
-    cp "$root/composer.json" "$root/composer.lock" "$root/LICENSE" "$root/NOTICE" "$dir/"
-    for file in "$root/build/$cms"/*; do
-        # Folders (Joomla language/) are copied as they are.
-        if [[ -d "$file" ]]; then
-            cp -R "$file" "$dir/"
-            continue
-        fi
-        sed -e "s/{{VERSION}}/$version/g" -e "s/{{DATE}}/$date/g" "$file" > "$dir/$(basename "$file")"
-    done
+    cp "$root/LICENSE" "$root/NOTICE" "$dir/"
+    # Entry files (with Joomla's services/, src/ and language/), with the placeholders filled.
+    cp -R "$root/build/$cms/." "$dir/"
+    grep -rlZ '{{VERSION}}\|{{DATE}}' "$dir" | xargs -0 -r sed -i -e "s/{{VERSION}}/$version/g" -e "s/{{DATE}}/$date/g"
 
-    # The root version is fixed: Composer would otherwise record the branch or tag name in vendor/.
-    # Without the suffix, because Composer refuses ones like -ci.
-    # No runtime dependencies: this only writes vendor/autoload.php for the plugin's classes.
-    (cd "$dir" && COMPOSER_ROOT_VERSION="${version%%-*}" taskset -c 0-7 composer install --no-dev --no-plugins --no-scripts \
-        --optimize-autoloader --classmap-authoritative --no-interaction --quiet)
-    # composer.json stays: it documents vendor/ (WordPress Plugin Check asks for it).
-    rm "$dir/composer.lock"
+    # The Joomla package ships its own autoload.php instead of vendor/ (see that file).
+    if [[ "$cms" == wordpress ]]; then
+        cp "$root/composer.json" "$root/composer.lock" "$dir/"
+        # The root version is fixed: Composer would otherwise record the branch or tag name in vendor/.
+        # Without the suffix, because Composer refuses ones like -ci.
+        # No runtime dependencies: this only writes vendor/autoload.php for the plugin's classes.
+        (cd "$dir" && COMPOSER_ROOT_VERSION="${version%%-*}" taskset -c 0-7 composer install --no-dev --no-plugins --no-scripts \
+            --optimize-autoloader --classmap-authoritative --no-interaction --quiet)
+        # composer.json stays: it documents vendor/ (WordPress Plugin Check asks for it).
+        rm "$dir/composer.lock"
+    fi
 
     local zip="$dist/$slug-$cms-$version.zip"
     rm -f "$zip"
@@ -73,12 +72,46 @@ stage() {
     echo "build: $zip"
 }
 
+# update_xml: the Joomla update feed of this version (manifest <updateservers>). Attach it to every
+# GitHub release. The PHP and Joomla minimums match build/joomla/script.php (the installer also
+# refuses Joomla below 5.4.12 / 6.2.2, which the feed cannot express).
+update_xml() {
+    local zip="$slug-joomla-$version.zip" repo="https://github.com/yoolab-dev/$slug" sha
+    sha="$(sha512sum "$dist/$zip" | cut -d' ' -f1)"
+    cat > "$dist/$slug-joomla-update.xml" <<XML
+<?xml version="1.0" encoding="utf-8"?>
+<updates>
+    <update>
+        <name>System - Yoolab Synced Elements for YOOtheme Pro</name>
+        <description>Yoolab Synced Elements for YOOtheme Pro $version</description>
+        <element>syncel</element>
+        <type>plugin</type>
+        <folder>system</folder>
+        <client>site</client>
+        <version>$version</version>
+        <infourl title="Release notes">$repo/releases/tag/v$version</infourl>
+        <downloads>
+            <downloadurl type="full" format="zip">$repo/releases/download/v$version/$zip</downloadurl>
+        </downloads>
+        <sha512>$sha</sha512>
+        <targetplatform name="joomla" version="(5\\.4|6\\.\\d)"/>
+        <php_minimum>8.3</php_minimum>
+    </update>
+</updates>
+XML
+    echo "build: $dist/$slug-joomla-update.xml"
+}
+
 case "$target" in
     wordpress) stage wordpress "$slug" syncel syncel-wordpress ;;
-    joomla) stage joomla syncel syncel syncel-joomla ;;
+    joomla)
+        stage joomla syncel syncel syncel-joomla
+        update_xml
+        ;;
     all)
         stage wordpress "$slug" syncel syncel-wordpress
         stage joomla syncel syncel syncel-joomla
+        update_xml
         ;;
     *)
         echo "build: unknown target '$target' (wordpress|joomla|all)" >&2

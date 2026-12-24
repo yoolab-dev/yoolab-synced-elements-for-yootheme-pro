@@ -4,18 +4,31 @@ declare(strict_types=1);
 
 namespace SyncedElements\Joomla;
 
+defined('_JEXEC') || defined('ABSPATH') || exit();
+
 use SyncedElements\BlockStore;
-use SyncedElements\NoBlockStore;
 
 // Only on Joomla: the WordPress package never ships this module, but guard anyway.
 if (!class_exists(\Joomla\CMS\Factory::class)) {
     return [];
 }
 
-// The Joomla adapter (block store, library view, usage table) arrives in 0.3.0. Until then every
-// instance renders as missing instead of failing.
 return [
+    // "Convert to synced element" in the builder. YOOtheme's route guards apply (customizer access
+    // + CSRF header); the controller also checks the right to create articles.
+    'routes' => [
+        ['post', '/syncel/convert', [Http\ConvertController::class, 'convert']],
+    ],
+
+    'events' => [
+        'customizer.init' => [Listener\ConvertListener::class => '@handle'],
+    ],
+
+    // The library screen, the menu entry and the cache purge are subscribed by the plugin class:
+    // YOOtheme does not start on every administrator page.
     'services' => [
-        BlockStore::class => fn(): BlockStore => new NoBlockStore(),
+        JoomlaBlockStore::class => fn(): JoomlaBlockStore => new JoomlaBlockStore(new BlockCategory()),
+        BlockStore::class => fn(JoomlaBlockStore $store): BlockStore => $store,
+        AdminScreen::class => fn(JoomlaBlockStore $store): AdminScreen => new AdminScreen($store),
     ],
 ];

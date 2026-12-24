@@ -61,7 +61,7 @@ No. "Private" keeps a block off its own URL and out of search, but any active bl
 
 = Is there a Joomla version? =
 
-Not yet; it is planned for version 0.3.0.
+Yes, from version 0.3.0, for Joomla 5.4 and 6. It is a separate package on GitHub.
 
 == Changelog ==
 

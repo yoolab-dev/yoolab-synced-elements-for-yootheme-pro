@@ -26,7 +26,7 @@ final class ConvertListener
 
         $this->config->set('customizer.syncel', ['convert' => true]);
         $this->metadata->set('script:syncel-convert', [
-            'src' => Path::get('../../assets/convert.js', __DIR__),
+            'src' => Path::get('../../../syncel/assets/convert.js', __DIR__),
             'type' => 'module',
         ]);
     }

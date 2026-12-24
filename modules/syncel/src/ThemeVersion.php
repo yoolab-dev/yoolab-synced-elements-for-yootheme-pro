@@ -24,6 +24,13 @@ final class ThemeVersion
         return version_compare($version, self::MINIMUM, '>=');
     }
 
+    /** Version in a Joomla template manifest (templates/yootheme/templateDetails.xml), or null. */
+    public static function fromManifest(mixed $xml): ?string
+    {
+        // The template's own <version> is the first one; an attribute such as `<?xml version` is not a tag.
+        return is_string($xml) && preg_match('~<version>\s*([^<]+?)\s*</version>~', $xml, $m) === 1 ? $m[1] : null;
+    }
+
     /** Structured WARN line; the version is the theme's, never user input. */
     public static function logLine(mixed $version): string
     {
