@@ -1,6 +1,8 @@
 parameters:
     level: 8
     phpVersion: 80300
+    dynamicConstantNames:
+        - JVERSION
     paths:
         - modules/syncel/src
         - modules/syncel/bootstrap.php
@@ -11,7 +13,9 @@ parameters:
         - build/wordpress/yoolab-synced-elements-for-yootheme-pro.php
         - build/wordpress/uninstall.php
         - build/joomla/script.php
-        - build/joomla/syncel.php
+        - build/joomla/autoload.php
+        - build/joomla/services
+        - build/joomla/src
     stubFiles:
         - stubs/yootheme.stub
         - stubs/wordpress.stub

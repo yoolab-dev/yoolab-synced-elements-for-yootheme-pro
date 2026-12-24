@@ -22,3 +22,11 @@ it('logs a safe version string only', function () {
     expect(ThemeVersion::logLine('5.0.52'))->toBe('event=syncel.unsupported_yootheme level=WARN version=5.0.52 minimum=5.0.60')
         ->and(ThemeVersion::logLine("5.0<script>"))->toContain('version=unknown');
 });
+
+test('reads the version of a Joomla template manifest', function () {
+    $xml = "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<extension type=\"template\">\n    <name>yootheme</name>\n    <version>5.0.60</version>\n</extension>";
+
+    expect(ThemeVersion::fromManifest($xml))->toBe('5.0.60')
+        ->and(ThemeVersion::fromManifest('<extension></extension>'))->toBeNull()
+        ->and(ThemeVersion::fromManifest(false))->toBeNull();
+});

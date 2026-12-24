@@ -1,19 +1,37 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <extension type="plugin" group="system" method="upgrade">
-    <name>PLG_SYSTEM_SYNCEL</name>
+    <name>System - Yoolab Synced Elements for YOOtheme Pro</name>
     <author>Lucas C.S.</author>
     <authorEmail>lucascs@protonmail.com</authorEmail>
     <authorUrl>https://github.com/lucascouts</authorUrl>
     <version>{{VERSION}}</version>
-    <description>PLG_SYSTEM_SYNCEL_XML_DESCRIPTION</description>
+    <description>Design an element, a section or a whole layout once in the YOOtheme Pro builder and place it on many pages. Open it in Components → Synced Elements.</description>
     <creationDate>{{DATE}}</creationDate>
+    <copyright>(C) 2026 Yoolab Synced Elements for YOOtheme Pro contributors</copyright>
     <license>MIT</license>
+    <namespace path="src">Joomla\Plugin\System\Syncel</namespace>
     <scriptfile>script.php</scriptfile>
     <files>
-        <filename plugin="syncel">syncel.php</filename>
-        <filename>script.php</filename>
+        <folder plugin="syncel">services</folder>
+        <folder>src</folder>
         <folder>modules</folder>
-        <folder>vendor</folder>
         <folder>language</folder>
+        <filename>autoload.php</filename>
+        <filename>LICENSE</filename>
+        <filename>NOTICE</filename>
     </files>
+    <config>
+        <fields name="params">
+            <fieldset name="basic">
+                <!-- The category holding the blocks, set by the plugin with the first block (BlockCategory). -->
+                <field name="category" type="hidden" filter="integer" default="0" />
+            </fieldset>
+        </fields>
+    </config>
+    <!-- Joomla's update feed: bin/build.sh writes yoolab-synced-elements-for-yootheme-pro-joomla-update.xml,
+         and EVERY GitHub release must attach it, so "latest" always names the newest. It answers only
+         once the repository is public. No spaces or line breaks inside <server>. -->
+    <updateservers>
+        <server type="extension" name="Yoolab Synced Elements for YOOtheme Pro">https://github.com/yoolab-dev/yoolab-synced-elements-for-yootheme-pro/releases/latest/download/yoolab-synced-elements-for-yootheme-pro-joomla-update.xml</server>
+    </updateservers>
 </extension>

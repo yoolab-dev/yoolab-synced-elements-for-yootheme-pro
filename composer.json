@@ -19,6 +19,8 @@
     },
     "autoload-dev": {
         "psr-4": {
+            "Joomla\\Plugin\\System\\Syncel\\": "build/joomla/src/",
+            "SyncedElements\\Joomla\\": "modules/syncel-joomla/src/",
             "SyncedElements\\Tests\\": "tests/"
         }
     },

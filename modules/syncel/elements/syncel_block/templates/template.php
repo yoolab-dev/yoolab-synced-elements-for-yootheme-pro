@@ -38,7 +38,7 @@ if ($isCustomizer) {
         $error === Resolver::CYCLE => "Synced element #{$id} is placed inside itself.",
         $error === Resolver::DEPTH => 'Too many nested synced elements.',
         $error === Resolver::LIMIT => 'Too many synced elements on this page (at most ' . Resolver::MAX_INSTANCES . ').',
-        $error !== '' => "Synced element #{$id} is not available: it was deleted or is not published.",
+        $error !== '' => "Synced element #{$id} is not available: it was deleted, trashed or is a draft.",
         default => '',
     };
 

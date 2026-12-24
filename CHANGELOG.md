@@ -6,6 +6,29 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-24
+
+Adds Joomla. Tested with Joomla 6.2.2 and 5.4.12 and with WordPress 7.2, each with YOOtheme Pro
+5.0.60. Upgrading on WordPress keeps the blocks, the pages and the settings.
+
+### Added
+
+- **Joomla support** (5.4.12 or later, 6.2.2 or later), with the same features as on WordPress: the
+  *Synced Element* element, *Edit original*, *Convert to synced element* in the builder, detach, and
+  a library screen in **Components → Synced Elements**.
+- On Joomla a synced element is an **unpublished article** in its own category. Restricting access
+  is not enough there: with "Show Unauthorised Links" on, visitors can read the title and text of
+  restricted articles in lists and feeds. The screen warns when somebody publishes one.
+- On Joomla, a changed synced element clears the page and content caches and fires
+  `onSyncelBlockChanged` (arguments `block` and `articles`).
+- The Joomla package is distributed under GPL-2.0-or-later, as the Joomla Extensions Directory
+  requires; the source code and the WordPress package stay MIT.
+
+### Changed
+
+- The notice for an unavailable synced element no longer says "not published", which is the normal
+  state on Joomla.
+
 ## [0.2.0] - 2026-12-24
 
 WordPress only; Joomla support moves to 0.3.0. Tested with WordPress 7.2 + YOOtheme Pro 5.0.60 on

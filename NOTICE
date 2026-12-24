@@ -6,8 +6,8 @@ Third-party material
 
 YOOtheme Starter Plugin / starter-utils (https://github.com/yootheme/starter-plugin)
 Copyright (c) YOOtheme GmbH — MIT License.
-Used: plugin entry file structure (build/wordpress/yoolab-synced-elements-for-yootheme-pro.php, build/joomla/syncel.php,
-build/joomla/syncel.xml).
+Used: plugin entry file structure (build/wordpress/yoolab-synced-elements-for-yootheme-pro.php, 
+build/joomla/src/Extension/Syncel.php, build/joomla/syncel.xml).
 
 This package does not include YOOtheme Pro. YOOtheme Pro is commercial software and must be
 installed separately; no YOOtheme Pro file may be committed to this repository.
