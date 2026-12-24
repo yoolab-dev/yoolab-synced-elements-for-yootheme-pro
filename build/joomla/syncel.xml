@@ -7,6 +7,7 @@
     <version>{{VERSION}}</version>
     <description>Design an element, a section or a whole layout once in the YOOtheme Pro builder and place it on many pages. Open it in Components → Synced Elements.</description>
     <creationDate>{{DATE}}</creationDate>
+    <copyright>(C) 2026 Yoolab Synced Elements for YOOtheme Pro contributors</copyright>
     <license>MIT</license>
     <namespace path="src">Joomla\Plugin\System\Syncel</namespace>
     <scriptfile>script.php</scriptfile>
