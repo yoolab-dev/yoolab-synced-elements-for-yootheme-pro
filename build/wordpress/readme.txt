@@ -31,7 +31,7 @@ Requires YOOtheme Pro 5.0.58 or newer (sold separately by YOOtheme GmbH).
 
 Synced Elements for YOOtheme Pro is not affiliated with or endorsed by YOOtheme GmbH. "YOOtheme" is a trademark of its owners.
 
-Source code and issues: https://github.com/lvl99pro/synced-elements-for-yootheme-pro
+Source code and issues: https://github.com/yoolab-dev/synced-elements-for-yootheme-pro
 
 == Installation ==
 
@@ -63,7 +63,7 @@ Planned for version 0.2.0.
 
 == Changelog ==
 
-The full changelog is in CHANGELOG.md on GitHub: https://github.com/lvl99pro/synced-elements-for-yootheme-pro/blob/main/CHANGELOG.md
+The full changelog is in CHANGELOG.md on GitHub: https://github.com/yoolab-dev/synced-elements-for-yootheme-pro/blob/main/CHANGELOG.md
 
 = 0.1.0 =
 * First release (WordPress): Synced Element builder element, Edit original, Appearance → Synced Elements screen with "Used in", import from the YOOtheme library, detach, cache purge, guards against loops and missing blocks.
