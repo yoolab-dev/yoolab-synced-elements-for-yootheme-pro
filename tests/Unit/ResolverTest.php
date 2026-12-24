@@ -210,3 +210,19 @@ it('caps the WARN lines per request', function () {
 
     expect($log)->toHaveCount(Resolver::MAX_LOG_LINES);
 });
+
+it('shows an element block as its elements, not as a section in a column', function () {
+    $element = SyncedElements\Library::toLayout((object) ['type' => 'headline', 'props' => ['content' => 'Hi']]);
+    $node = instance(7);
+    resolver([7 => json_encode($element)])->inject($node, ['path' => []]);
+
+    expect($node->children)->toHaveCount(1)
+        ->and($node->children[0]->type)->toBe('headline');
+});
+
+it('keeps a real section block as a section', function () {
+    $node = instance(7);
+    resolver([7 => '{"type":"layout","children":[{"type":"section","props":{"style":"muted"},"children":[{"type":"row","children":[{"type":"column","children":[{"type":"headline"}]}]}]}]}'])->inject($node, ['path' => []]);
+
+    expect($node->children[0]->type)->toBe('section');
+});

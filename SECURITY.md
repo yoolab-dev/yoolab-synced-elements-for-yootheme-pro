@@ -21,7 +21,9 @@ unless you ask otherwise.
   capability (`capability_type` page).
 - **Nesting:** a block placed inside itself, or more than 5 levels deep, renders nothing (no
   infinite recursion).
-- **Requests and cookies:** the plugin sets no cookies, adds no routes and calls no third party.
+- **Requests and cookies:** the plugin sets no cookies and calls no third party. It adds one route,
+  `syncel/convert` (POST), which stores a builder node as a new private block. It needs YOOtheme's
+  CSRF token and the `edit_theme_options` capability, and refuses nodes over 1 MB.
 - **Logs:** a missing or cyclic block writes one structured WARN line per request
   (`event=syncel.block_unavailable block=<id> reason=<reason>`); no content, no user data.
-- **YOOtheme Pro floor:** the plugin refuses to run below 5.0.58 (the tested release; also excludes CVE-2026-102785).
+- **YOOtheme Pro floor:** the plugin refuses to run below 5.0.60 (excludes CVE-2026-154967 and CVE-2026-102785).

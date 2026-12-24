@@ -14,6 +14,8 @@ class Builder
 {
     public function addTypePath(string $path): static {}
 
+    public function addTransform(string $context, callable $transform, ?int $offset = null): static {}
+
     /** @param array<string, mixed> $params */
     public function load(string $data, array $params = []): ?object {}
 
@@ -27,6 +29,8 @@ class Builder
 class Config
 {
     public function get(string $key, mixed $default = null): mixed {}
+
+    public function set(string $key, mixed $value): void {}
 }
 
 interface Translator
@@ -90,7 +94,7 @@ class Request
 
 class Response
 {
-    public function withJson(mixed $data): static {}
+    public function withJson(mixed $data, ?int $status = null): static {}
 }
 
 namespace YOOtheme\View;

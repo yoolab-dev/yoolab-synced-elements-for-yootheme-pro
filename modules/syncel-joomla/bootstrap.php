@@ -12,7 +12,7 @@ if (!class_exists(\Joomla\CMS\Factory::class)) {
     return [];
 }
 
-// The Joomla adapter (block store, library view, usage table) arrives in 0.2.0. Until then every
+// The Joomla adapter (block store, library view, usage table) arrives in 0.3.0. Until then every
 // instance renders as missing instead of failing.
 return [
     'services' => [

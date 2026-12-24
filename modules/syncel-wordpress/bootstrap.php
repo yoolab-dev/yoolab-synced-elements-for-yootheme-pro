@@ -14,6 +14,16 @@ if (!function_exists('add_action')) {
 }
 
 return [
+    // "Convert to synced element" in the builder. YOOtheme's route guards apply (customizer access + CSRF header); the controller also
+    // checks edit_theme_options.
+    'routes' => [
+        ['post', '/syncel/convert', [Http\ConvertController::class, 'convert']],
+    ],
+
+    'events' => [
+        'customizer.init' => [Listener\ConvertListener::class => '@handle'],
+    ],
+
     'actions' => [
         // Modules load on after_setup_theme, before init.
         'init' => [BlockPostType::class => '@register'],

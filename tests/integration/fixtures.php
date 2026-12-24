@@ -2,7 +2,7 @@
 
 /**
  * Render fixtures for the shared WordPress sandbox (needs YOOtheme Pro, so local only):
- *   wp eval-file wp-content/plugins/synced-elements/tests/integration/fixtures.php
+ *   wp eval-file wp-content/plugins/yoolab-synced-elements-for-yootheme-pro/tests/integration/fixtures.php
  * Idempotent by slug. Prints the ids and the expected texts as JSON for check.sh.
  * No strict_types declaration: WP-CLI's eval-file does not allow it.
  */

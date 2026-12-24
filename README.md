@@ -1,12 +1,12 @@
-# Synced Elements for YOOtheme Pro
+# Yoolab Synced Elements for YOOtheme Pro
 
-**Status:** 0.1.0 — first release, **WordPress only**. Joomla arrives in 0.2.0.
+**Status:** 0.2.0, **WordPress only**. Joomla is planned for 0.3.0.
 
 | Works | Not yet |
 |---|---|
-| Synced Element builder element, Edit original, Appearance → Synced Elements screen ("Used in", new, import from the YOOtheme library, duplicate, trash), detach on save, cache purge | Joomla adapter · revisions link in the screen · WP-CLI command · section settings of an imported element preset (it renders with section spacing) |
+| Synced Element builder element, Edit original, Appearance → Synced Elements screen ("Used in", new, import from the YOOtheme library, duplicate, trash), detach on save, cache purge, convert a section or element inside the builder | Joomla adapter · converting rows and columns (YOOtheme has no "Save in Library" icon there) · revisions link in the screen · WP-CLI command |
 
-Tested with WordPress 7.2 + YOOtheme Pro 5.0.58 on PHP 8.4.
+Tested with WordPress 7.2 + YOOtheme Pro 5.0.60 on PHP 8.4.
 
 Builder content stored **once** and placed on **many pages**. Edit it in one place and every page
 changes. Dynamic content inside it (page title, fields, a parent multiple-items source) resolves
@@ -18,9 +18,9 @@ against the page it is placed on.
 
 ## Requirements
 
-- YOOtheme Pro **5.0.58** or later (5.0.x), the latest stable release and the one tested; the
-  plugin stays inactive on older versions (5.0.0–5.0.52 also have CVE-2026-102785).
-- WordPress 6.4+. Joomla 5.4/6.x support arrives in 0.2.0.
+- YOOtheme Pro **5.0.60** or later (5.0.x). Older versions let anyone run code on the server
+  (CVE-2026-154967), so the plugin stays off there: synced elements are hidden, nothing is deleted.
+- WordPress 6.4+. Joomla 5.4/6.x support is planned for 0.3.0.
 - PHP 8.3+.
 
 ## Development

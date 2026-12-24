@@ -55,6 +55,10 @@ final class Library
 
         foreach (array_reverse($wrappers) as $type) {
             $node = (object) ['type' => $type, 'children' => [$node]];
+            // Marks the section added here, so a placed element block renders without it (Resolver).
+            if ($type === 'section') {
+                $node->props = (object) [SectionUnwrap::MARK => true];
+            }
         }
 
         return $node;

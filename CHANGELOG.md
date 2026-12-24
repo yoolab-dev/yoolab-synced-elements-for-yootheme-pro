@@ -6,6 +6,36 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-24
+
+WordPress only; Joomla support moves to 0.3.0. Tested with WordPress 7.2 + YOOtheme Pro 5.0.60 on
+PHP 8.4.
+
+**Upgrading from 0.1.0:** the plugin folder changed, so WordPress sees a new plugin. Deactivate and
+delete the old one, install this one, then open Appearance → Synced Elements once to rebuild the
+"Used in" index. Blocks and the pages using them are kept.
+
+### Added
+
+- *Convert to synced element* inside the builder: the "Save in Library" icon of a section or an
+  element now asks whether to save a copy in the library or to store it once as a synced element
+  and leave a reference in its place. For users with the `edit_theme_options` capability.
+
+### Changed
+
+- **Needs YOOtheme Pro 5.0.60** (was 5.0.58): older versions let anyone run code on the server
+  (CVE-2026-154967). On an older version the plugin turns itself off, so synced elements are hidden
+  until YOOtheme Pro is updated; nothing is deleted.
+- Renamed to *Yoolab Synced Elements for YOOtheme Pro*; plugin folder and text domain are now
+  `yoolab-synced-elements-for-yootheme-pro`, and the release file starts with that name.
+- The repository is now `yoolab-dev/yoolab-synced-elements-for-yootheme-pro`; old links redirect.
+
+### Fixed
+
+- An imported element preset renders as that element, without a section inside the column. Presets
+  imported with 0.1.0 keep their old look; import them again to change it.
+- The same commit now gives the same zip, whatever branch or tag it is built from.
+
 ## [0.1.0] - 2026-12-13
 
 First release, WordPress only (Joomla support arrives in 0.2.0). Tested with WordPress 7.2 +

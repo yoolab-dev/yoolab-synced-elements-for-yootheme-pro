@@ -24,6 +24,8 @@ return [
     'extend' => [
         Builder::class => function (Builder $builder): void {
             $builder->addTypePath(Path::get('./elements/*/element.php', __DIR__));
+            // Render context only: the stored page keeps the wrapper (spike S1, SectionUnwrap).
+            $builder->addTransform('render', [SectionUnwrap::class, 'apply']);
         },
     ],
 ];
