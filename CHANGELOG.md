@@ -16,6 +16,8 @@ All notable changes to this project are documented here. The format follows
   restricted articles in lists and feeds. The screen warns when somebody publishes one.
 - On Joomla, a changed synced element clears the page and content caches and fires
   `onSyncelBlockChanged` (arguments `block` and `articles`).
+- The Joomla package is distributed under GPL-2.0-or-later, as the Joomla Extensions Directory
+  requires; the source code and the WordPress package stay MIT.
 
 ### Changed
 

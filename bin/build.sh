@@ -32,6 +32,48 @@ if [[ ! "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.]+)?$ ]]; then
     exit 2
 fi
 
+# relabel_gpl <dir>: the Joomla package is distributed under GPL-2.0-or-later, because the Joomla
+# Extensions Directory lists GPL extensions only. The source stays MIT, which allows that. Every
+# Joomla zip is relabelled, not a directory-only copy: the update feed serves the same files. GPL text
+# (LICENSE.txt) instead of the MIT LICENSE, a GPL notice and a _JEXEC guard in every PHP file (JED
+# rules PH1 and PH2), the manifest <license> tag, and a NOTICE that says so.
+relabel_gpl() {
+    local dir="$1" file after
+    local license='GNU General Public License version 2 or later; see LICENSE.txt'
+    local notice="/**\\n * Yoolab Synced Elements for YOOtheme Pro\\n *\\n * @copyright (C) 2026 Yoolab Synced Elements for YOOtheme Pro contributors\\n * @license   $license\\n */"
+    local guard='^\\?defined\(.?_JEXEC.?\) or (die|exit);'
+
+    rm "$dir/LICENSE"
+    while IFS= read -r -d '' file; do
+        # Files shared with WordPress carry a guard for both; here the plain Joomla one.
+        sed -i -E "s/^defined\('_JEXEC'\) \|\| (defined\('ABSPATH'\) \|\| )?exit\(\);/defined('_JEXEC') or die;/" "$file"
+        sed -i "1s|^<?php\$|<?php\n$notice|" "$file"
+        if ! grep -qE "$guard" "$file"; then
+            # After the namespace (or the declare) line: both must stay the file's first statements.
+            after='^ \*/$'
+            if grep -q '^namespace [^;]*;$' "$file"; then
+                after='^namespace [^;]*;$'
+            elif grep -q '^declare(strict_types=1);$' "$file"; then
+                after='^declare(strict_types=1);$'
+            fi
+            sed -i "0,\\|$after|s||&\n\n\\\\defined('_JEXEC') or die;|" "$file"
+        fi
+        grep -qE "$guard" "$file" || { echo "build: no _JEXEC guard in $file" >&2; exit 1; }
+        grep -qF "@license   $license" "$file" || { echo "build: no GPL notice in $file" >&2; exit 1; }
+    done < <(find "$dir" -name '*.php' -print0)
+
+    sed -i "s|<license>MIT</license>|<license>$license</license>|; s|<filename>LICENSE</filename>|<filename>LICENSE.txt</filename>|" "$dir/syncel.xml"
+    grep -qF "<license>$license" "$dir/syncel.xml" || { echo "build: manifest licence not relabelled" >&2; exit 1; }
+    {
+        echo 'Yoolab Synced Elements for YOOtheme Pro (Joomla package)'
+        echo 'This package is distributed under the GNU General Public License, version 2 or later (see'
+        echo 'LICENSE.txt). Its source code is also available under the MIT License at'
+        echo "https://github.com/yoolab-dev/$slug."
+        echo
+        sed -n '/^Third-party material/,$p' "$root/NOTICE"
+    } > "$dir/NOTICE"
+}
+
 # stage <cms> <folder> <module-glob...>: copies the plugin files and installs the runtime autoloader.
 # WordPress: the folder is the plugin slug and must equal the Text Domain; it
 # cannot change after the first release, since WordPress records active plugins by folder.
@@ -60,6 +102,8 @@ stage() {
             --optimize-autoloader --classmap-authoritative --no-interaction --quiet)
         # composer.json stays: it documents vendor/ (WordPress Plugin Check asks for it).
         rm "$dir/composer.lock"
+    else
+        relabel_gpl "$dir"
     fi
 
     local zip="$dist/$slug-$cms-$version.zip"

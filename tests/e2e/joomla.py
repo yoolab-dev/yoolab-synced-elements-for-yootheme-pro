@@ -98,6 +98,15 @@ def view(client, article_id):
     return client.go(f'{ROOT}/index.php?option=com_content&view=article&id={article_id}')
 
 
+def save(client, article_id, layout):
+    """Save a page layout through YOOtheme's own route, as the customizer calls it."""
+    stored = db(f'select concat(`fulltext`,introtext) from joom_content where id={article_id}')
+    body = {'id': article_id, 'content': layout, 'collision': {'contentHash': hashlib.md5(stored.encode()).hexdigest()}}
+    payload = json.dumps({'page': base64.b64encode(json.dumps(body).encode()).decode()}).encode()
+    status, _, text = client.go(ADMIN + '?option=com_ajax&p=page', payload, {'Content-Type': 'application/json', 'X-XSRF-Token': client.token})
+    return status == 200 and 'hasCollision' not in text, (status, text)
+
+
 def count():
     return int(db('select count(*) from joom_content'))
 
@@ -167,6 +176,20 @@ check('dynamic content uses the host page', f'HOST=E2E host {RUN}' in body and f
 check('foreign, restricted and trashed articles are refused', not re.search(f'(draft|special|trashed){RUN}', body.split('<main')[-1]))
 check('a block has no page of its own', view(guest, converted)[0] == 404)
 
+# --- detach ---------------------------------------------------------------------------------
+loose = article(f'E2E detach {RUN}', page(instance(dynamic), instance(converted)), public)
+marked = instance(dynamic)
+marked['props']['detach'] = True
+check('page with a detached instance saved', *save(admin, loose, page(marked, instance(converted))))
+stored = db(f'select `fulltext` from joom_content where id={loose}')
+check('detach stores a copy and keeps the other instance', '"fragment"' in stored and 'HOST=' in stored and stored.count('syncel_block') == 1 and '"detach"' not in stored, stored)
+source = db(f'select `fulltext` from joom_content where id={dynamic}')
+db(f"update joom_content set `fulltext`=replace(`fulltext`,'HOST=','NEW=') where id={dynamic}")
+check('the copy keeps its dynamic content and no longer follows the block', f'HOST=E2E detach {RUN}' in view(guest, loose)[2] and f'NEW=E2E other {RUN}' in view(guest, other)[2])
+db(f'update joom_content set `fulltext`={quote(source)} where id={dynamic}')
+line = next((r for r in admin.go(SCREEN)[2].split('<tr>') if f'#{dynamic}<' in r), '')
+check('used in: the detached page is gone', f'E2E other {RUN}' in line and f'E2E detach {RUN}' not in line, line)
+
 # --- used in, duplicate, trash ----------------------------------------------------------------
 fragment = {'type': 'fragment', 'children': [{'type': 'row', 'children': [{'type': 'column', 'children': [instance(converted)]}]}]}
 db("insert into joom_modules (title,note,content,ordering,position,published,module,access,showtitle,params,client_id,language) "
@@ -210,13 +233,7 @@ try:
     db(f"update joom_content set `fulltext`=replace(`fulltext`,'converted{RUN}','changed{RUN}') where id={converted}")
     cached = f'converted{RUN}' in view(guest, host)[2]
     check('page cache was in use (control)', cached)
-    # Saved in the builder: YOOtheme's own route, as the customizer calls it.
-    stored = db(f'select concat(`fulltext`,introtext) from joom_content where id={converted}')
-    body = {'id': converted, 'content': page(headline(f'saved{RUN}')), 'collision': {'contentHash': hashlib.md5(stored.encode()).hexdigest()}}
-    headers = {'Content-Type': 'application/json', 'X-XSRF-Token': admin.token}
-    payload = json.dumps({'page': base64.b64encode(json.dumps(body).encode()).decode()}).encode()
-    status, _, text = admin.go(ADMIN + '?option=com_ajax&p=page', payload, headers)
-    check('block saved in the builder', status == 200 and 'hasCollision' not in text, (status, text))
+    check('block saved in the builder', *save(admin, converted, page(headline(f'saved{RUN}'))))
     check('page cache purged after the save', f'saved{RUN}' in view(guest, host)[2])
     body = admin.go(SCREEN, {'syncel_action': 'trash', 'syncel_block': converted, admin.token: 1})[2]
     check('moved to the trash', 'moved to the trash' in body and db(f'select state from joom_content where id={converted}') == '-2')

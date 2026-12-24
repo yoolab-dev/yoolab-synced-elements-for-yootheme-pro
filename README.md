@@ -40,7 +40,8 @@ usage in the file).
 
 ## Licence
 
-MIT, see [LICENSE](LICENSE) and [NOTICE](NOTICE).
+MIT, see [LICENSE](LICENSE) and [NOTICE](NOTICE). The Joomla package is distributed under
+GPL-2.0-or-later, as the Joomla Extensions Directory requires.
 
 YOOtheme and YOOtheme Pro are trademarks of YOOtheme GmbH. This project is not affiliated with or
 endorsed by YOOtheme GmbH.
