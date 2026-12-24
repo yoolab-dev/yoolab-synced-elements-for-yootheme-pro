@@ -33,7 +33,7 @@ Requires YOOtheme Pro 5.0.60 or newer (sold separately by YOOtheme GmbH).
 
 Yoolab Synced Elements for YOOtheme Pro is not affiliated with or endorsed by YOOtheme GmbH. "YOOtheme" is a trademark of its owners.
 
-Source code and issues: https://github.com/yoolab-dev/synced-elements-for-yootheme-pro
+Source code and issues: https://github.com/yoolab-dev/yoolab-synced-elements-for-yootheme-pro
 
 == Installation ==
 
@@ -65,7 +65,7 @@ Not yet; it is planned for version 0.3.0.
 
 == Changelog ==
 
-The full changelog is in CHANGELOG.md on GitHub: https://github.com/yoolab-dev/synced-elements-for-yootheme-pro/blob/main/CHANGELOG.md
+The full changelog is in CHANGELOG.md on GitHub: https://github.com/yoolab-dev/yoolab-synced-elements-for-yootheme-pro/blob/main/CHANGELOG.md
 
 = 0.2.0 =
 * New: convert a section or an element into a synced element inside the builder.

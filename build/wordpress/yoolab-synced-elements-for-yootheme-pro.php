@@ -1,7 +1,7 @@
 <?php
 /**
  * Plugin Name: Yoolab Synced Elements for YOOtheme Pro
- * Plugin URI: https://github.com/yoolab-dev/synced-elements-for-yootheme-pro
+ * Plugin URI: https://github.com/yoolab-dev/yoolab-synced-elements-for-yootheme-pro
  * Description: Builder content stored once and placed on many pages; edit it in one place. Dynamic content resolves against each page.
  * Version: {{VERSION}}
  * Author: Lucas C.S.

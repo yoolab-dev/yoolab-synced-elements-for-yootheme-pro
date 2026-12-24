@@ -28,7 +28,7 @@ delete the old one, install this one, then open Appearance → Synced Elements o
   until YOOtheme Pro is updated; nothing is deleted.
 - Renamed to *Yoolab Synced Elements for YOOtheme Pro*; plugin folder and text domain are now
   `yoolab-synced-elements-for-yootheme-pro`, and the release file starts with that name.
-- The repository moved to the `yoolab-dev` organization.
+- The repository is now `yoolab-dev/yoolab-synced-elements-for-yootheme-pro`; old links redirect.
 
 ### Fixed
 
