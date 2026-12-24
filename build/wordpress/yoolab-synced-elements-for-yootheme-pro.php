@@ -1,6 +1,6 @@
 <?php
 /**
- * Plugin Name: Synced Elements for YOOtheme Pro
+ * Plugin Name: Yoolab Synced Elements for YOOtheme Pro
  * Plugin URI: https://github.com/yoolab-dev/synced-elements-for-yootheme-pro
  * Description: Builder content stored once and placed on many pages; edit it in one place. Dynamic content resolves against each page.
  * Version: {{VERSION}}
@@ -8,7 +8,7 @@
  * Author URI: https://github.com/lucascouts
  * License: MIT
  * License URI: https://opensource.org/license/mit
- * Text Domain: synced-elements
+ * Text Domain: yoolab-synced-elements-for-yootheme-pro
  * Requires at least: 6.4
  * Requires PHP: 8.3
  */
@@ -43,7 +43,7 @@ add_action('after_setup_theme', function () {
                 printf(
                     '<div class="notice notice-error"><p>%s</p></div>',
                     esc_html(sprintf(
-                        'Synced Elements for YOOtheme Pro is inactive: it needs YOOtheme Pro %2$s or later, and this site runs %1$s. Update YOOtheme Pro.',
+                        'Yoolab Synced Elements for YOOtheme Pro is inactive: it needs YOOtheme Pro %2$s or later, and this site runs %1$s. Update YOOtheme Pro.',
                         is_string($version) && $version !== '' ? $version : '(unknown version)',
                         ThemeVersion::MINIMUM,
                     )),

@@ -7,9 +7,9 @@ WordPress sandbox of the workspace (`page-builder/sandbox`, URL `http://localhos
 
 ```sh
 bin/build.sh wordpress 0.0.0-dev
-# copy dist/wordpress/synced-elements plus tests/integration into wp-content/plugins/synced-elements, then:
-wp plugin activate synced-elements
-wp eval-file wp-content/plugins/synced-elements/tests/integration/fixtures.php   # prints ids as JSON
+# copy dist/wordpress/yoolab-synced-elements-for-yootheme-pro plus tests/integration into wp-content/plugins/yoolab-synced-elements-for-yootheme-pro, then:
+wp plugin activate yoolab-synced-elements-for-yootheme-pro
+wp eval-file wp-content/plugins/yoolab-synced-elements-for-yootheme-pro/tests/integration/fixtures.php   # prints ids as JSON
 ```
 
 Fetch each page as a visitor (`curl -sL "http://localhost:8080/?page_id=<id>"`) and compare:
@@ -104,4 +104,4 @@ On a page with a section of elements, click **Save in Library** on an element, t
 Route (`POST admin-ajax.php?action=yootheme&yootheme=syncel/convert`, JSON `{node, title}`): admin with
 the `X-XSRF-Token` nonce → 200 `{id, title}`; no or bad token → 401; editor → 403; `layout`, a
 `syncel_block`, a non-identifier type or a node over 1 MB → 400. Rows and columns have no
-"Save in Library" icon in YOOtheme 5.0.58, so they cannot be converted.
+"Save in Library" icon in YOOtheme 5.0.60, so they cannot be converted.

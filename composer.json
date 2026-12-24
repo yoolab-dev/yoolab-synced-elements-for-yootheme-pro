@@ -1,6 +1,6 @@
 {
     "name": "synced-elements/syncel",
-    "description": "Synced Elements for YOOtheme Pro: builder content stored once, placed on many pages, edited in one place; dynamic content resolves against each host page.",
+    "description": "Yoolab Synced Elements for YOOtheme Pro: builder content stored once, placed on many pages, edited in one place; dynamic content resolves against each host page.",
     "type": "project",
     "license": "MIT",
     "require": {

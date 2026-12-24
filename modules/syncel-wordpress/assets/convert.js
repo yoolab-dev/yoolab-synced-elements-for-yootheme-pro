@@ -1,7 +1,7 @@
 /*
- * Synced Elements, spike S1: "Convert to synced element" inside the builder.
+ * Synced Elements: "Convert to synced element" inside the builder.
  *
- * YOOtheme's "Save in Library" icon (sections, rows, columns, elements) only triggers the builder
+ * YOOtheme's "Save in Library" icon (sections and elements) only triggers the builder
  * event `saveNode`; the library listens to it at priority 0. This listens first (priority 10) and
  * asks: save in the library as usual, or turn the node into a synced element. Converting stores the
  * node as a new block (route syncel/convert) and replaces it in the tree with an instance.
@@ -24,7 +24,7 @@ function replacement(node, id) {
             // Marked: at render, SectionUnwrap replaces this wrapper with the block's own sections.
             return { type: 'section', props: { syncel_wrap: true }, children: [{ type: 'row', children: [{ type: 'column', children: [instance] }] }] };
         default:
-            // An element. YOOtheme 5.0.58 offers "Save in Library" only on sections and elements.
+            // An element. YOOtheme 5.0.60 offers "Save in Library" only on sections and elements.
             return instance;
     }
 }
@@ -84,6 +84,7 @@ async function onSaveNode(event, node, builder) {
 
 function attach() {
     let tries = 0;
+    // Short interval: a click on "Save in Library" right after the builder appears gets the choice too.
     const timer = setInterval(() => {
         const vm = [...document.querySelectorAll('div')].find((el) => el.__vue__)?.__vue__;
         const bus = vm?.$events;
@@ -96,11 +97,11 @@ function attach() {
                 }
                 return onSaveNode(event, node, builder);
             }, 10);
-        } else if (++tries > 60) {
+        } else if (++tries > 600) {
             clearInterval(timer);
             console.warn('[syncel] customizer event bus not found; "Convert to synced element" is off.');
         }
-    }, 500);
+    }, 50);
 }
 
 if (window.yootheme?.customizer?.syncel?.convert) {

@@ -8,7 +8,7 @@ parameters:
         - modules/syncel/elements/syncel_block/templates
         - modules/syncel-wordpress
         - modules/syncel-joomla
-        - build/wordpress/synced-elements.php
+        - build/wordpress/yoolab-synced-elements-for-yootheme-pro.php
         - build/wordpress/uninstall.php
         - build/joomla/script.php
         - build/joomla/syncel.php
