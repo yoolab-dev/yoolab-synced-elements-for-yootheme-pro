@@ -3,7 +3,7 @@
 Please report vulnerabilities **privately**, never in a public issue.
 
 - Use the repository's private vulnerability reporting ("Security" tab → "Report a
-  vulnerability") once the repository is published.
+  vulnerability").
 - Include the affected version, the CMS (WordPress / Joomla) and YOOtheme Pro version, and steps
   to reproduce.
 
