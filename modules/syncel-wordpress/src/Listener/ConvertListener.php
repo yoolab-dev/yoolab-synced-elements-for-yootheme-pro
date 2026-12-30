@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace SyncedElements\WordPress\Listener;
 
+use SyncedElements\Guard;
 use YOOtheme\Config;
 use YOOtheme\Metadata;
 use YOOtheme\Path;
@@ -19,6 +20,11 @@ final class ConvertListener
     ) {}
 
     public function handle(): void
+    {
+        Guard::run('convert button', $this->add(...));
+    }
+
+    private function add(): void
     {
         if (!current_user_can('edit_theme_options')) {
             return;

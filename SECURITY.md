@@ -29,11 +29,15 @@ Only the latest release gets security fixes. Update before you report, if you ca
   `core.create` on articles.
 - **Nesting:** a block placed inside itself, or more than 5 levels deep, renders nothing (no
   infinite recursion).
-- **Requests and cookies:** the plugin sets no cookies and calls no third party. It adds one route,
+- **Requests and cookies:** the plugin sets no cookies. Its only external request asks GitHub for new
+  versions of the plugin: WordPress twice a day at most, Joomla through its own updater. The downloaded file must match the
+  checksum of the release. It adds one route,
   `syncel/convert` (POST), which stores a builder node as a new block. It needs YOOtheme's
   CSRF token and the `edit_theme_options` capability (on Joomla the rights above), and refuses nodes
   over 1 MB. On Joomla the library screen is served by `com_ajax`, which checks nothing itself: the
   plugin checks the client, the user's rights and, for every write, the form token.
 - **Logs:** a missing or cyclic block writes one structured WARN line per request
   (`event=syncel.block_unavailable block=<id> reason=<reason>`); no content, no user data.
+- **Faults:** when the plugin breaks, an instance renders nothing. It never shows content that the checks above refuse. The
+  PHP error log names the fault.
 - **YOOtheme Pro floor:** the plugin refuses to run below 5.0.60 (excludes CVE-2026-154967 and CVE-2026-102785).

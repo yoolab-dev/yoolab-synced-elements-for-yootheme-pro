@@ -1,18 +1,34 @@
 #!/usr/bin/env bash
-# Builds installable packages into dist/: yoolab-synced-elements-for-yootheme-pro-<cms>-<version>.zip
-# and SHA256SUMS for the zips of this run. Replaces the Starter Plugin's
-# Taskfile (no go-task needed).
+# Builds installable packages into dist/: yoolab-synced-elements-for-yootheme-pro-<cms>-<version>.zip.
+# The WordPress zip installs into its slug folder, the Joomla one into plugins/system/syncel.
+#
+# Next to them, what a release needs (attach every file; the two update files never change their names, or installed
+# sites do not hear about it):
+#   <slug>-wordpress-update.json, yoolab-synced-elements-for-yootheme-pro-joomla-update.xml   what installed sites ask for a new version
+#   <slug>-<cms>-<version>.cdx.json                                  SBOM: the list of what is inside (CycloneDX)
+#   SHA256SUMS
+#
+# Usage: bin/build.sh [wordpress|joomla|all|wordpress-org] [version]   (default: all, 0.0.0-dev; DIST: other output folder)
+#   wordpress-org: the WordPress package without the update checker, which WordPress.org forbids.
+#
 # Reproducible: dates and file times come from the last commit and entries are sorted, so the
 # same commit gives the same zip bytes.
-#
-# Usage: bin/build.sh [wordpress|joomla|all] [version]   (default: all, 0.0.0-dev)
 set -euo pipefail
+
 # zip stores local time: pin the zone so every machine writes the same bytes.
 export TZ=UTC
+
+# Same file modes in the zips whatever the umask of the shell that builds.
+umask 022
 
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 target="${1:-all}"
 version="${2:-0.0.0-dev}"
+dist="${DIST:-$root/dist}"
+slug=yoolab-synced-elements-for-yootheme-pro
+repo="https://github.com/yoolab-dev/$slug"
+wp_tested="7.2" # newest WordPress the release was tested on
+severity=0      # of the vulnerability this version fixes: 0 none, 1 low, 2 medium, 3 high, 4 critical (Joomla's <security>)
 # File times come from the last commit (SOURCE_DATE_EPOCH convention): the same commit gives the
 # same bytes, and each release gets new times, so PHP's opcache (which compares mtimes) never keeps
 # running the previous version after an update. A tree with uncommitted changes uses "now".
@@ -23,14 +39,46 @@ else
 fi
 epoch="${SOURCE_DATE_EPOCH:-$epoch}"
 date="$(date -u -d "@$epoch" +%Y-%m-%d)"
-dist="$root/dist"
-slug=yoolab-synced-elements-for-yootheme-pro
-zips=()
 
 if [[ ! "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.]+)?$ ]]; then
     echo "build: invalid version '$version'" >&2
     exit 2
 fi
+
+header() { sed -n "s/^ \* $1: *//p" "$root/build/wordpress/$slug.php"; } # a WordPress plugin header
+
+# stage <package> <folder> <module...>: copies the plugin files. No Composer step: modules/syncel/autoload.php loads the classes.
+stage() {
+    local package="$1" folder="$2"
+    local cms="${package%-org}"
+    shift 2
+    local dir="$dist/$package/$folder"
+
+    rm -rf "$dir"
+    mkdir -p "$dir/modules"
+    for module in "$@"; do
+        cp -R "$root/modules/$module" "$dir/modules/"
+    done
+    cp "$root/LICENSE" "$root/NOTICE" "$dir/"
+    # Entry files (Joomla: manifest, services/, src/), with placeholders filled.
+    cp -R "$root/build/$cms/." "$dir/"
+    while IFS= read -r -d '' file; do
+        sed -i -e "s/{{VERSION}}/$version/g" -e "s/{{DATE}}/$date/g" "$file"
+    done < <(grep -rlZ '{{VERSION}}\|{{DATE}}' "$dir" --include='*.php' --include='*.xml' --include='*.txt' || true)
+
+    if [[ "$package" == wordpress-org ]]; then
+        rm "$dir/modules/syncel-wordpress/src/Updates.php"
+        sed -i '/^ \* Update URI:/d' "$dir/$slug.php"
+    fi
+
+    [[ "$cms" != joomla ]] || relabel_gpl "$dir"
+
+    local zip="$dist/$slug-$package-$version.zip"
+    rm -f "$zip"
+    find "$dir" -exec touch -h -d "@$epoch" {} +
+    (cd "$dist/$package" && find "$folder" -print | LC_ALL=C sort | zip -qX "$zip" -@)
+    echo "build: $zip"
+}
 
 # relabel_gpl <dir>: the Joomla package is distributed under GPL-2.0-or-later, because the Joomla
 # Extensions Directory lists GPL extensions only. The source stays MIT, which allows that. Every
@@ -40,7 +88,7 @@ fi
 relabel_gpl() {
     local dir="$1" file after
     local license='GNU General Public License version 2 or later; see LICENSE.txt'
-    local notice="/**\\n * Yoolab Synced Elements for YOOtheme Pro\\n *\\n * @copyright (C) 2026 Yoolab Synced Elements for YOOtheme Pro contributors\\n * @license   $license\\n */"
+    local notice="/**\\n * Yoolab Synced Elements for YOOtheme Pro\\n *\\n * @copyright (C) 2026 Yoolab\\n * @license   $license\\n */"
     local guard='^\\?defined\(.?_JEXEC.?\) or (die|exit);'
 
     rm "$dir/LICENSE"
@@ -74,55 +122,42 @@ relabel_gpl() {
     } > "$dir/NOTICE"
 }
 
-# stage <cms> <folder> <module-glob...>: copies the plugin files and installs the runtime autoloader.
-# WordPress: the folder is the plugin slug and must equal the Text Domain; it
-# cannot change after the first release, since WordPress records active plugins by folder.
-stage() {
-    local cms="$1" folder="$2"
-    shift 2
-    local dir="$dist/$cms/$folder"
-
-    rm -rf "$dir"
-    mkdir -p "$dir/modules"
-    for module in "$@"; do
-        cp -R "$root/modules/$module" "$dir/modules/"
-    done
-    cp "$root/LICENSE" "$root/NOTICE" "$dir/"
-    # Entry files (with Joomla's services/, src/ and language/), with the placeholders filled.
-    cp -R "$root/build/$cms/." "$dir/"
-    grep -rlZ '{{VERSION}}\|{{DATE}}' "$dir" | xargs -0 -r sed -i -e "s/{{VERSION}}/$version/g" -e "s/{{DATE}}/$date/g"
-
-    # The Joomla package ships its own autoload.php instead of vendor/ (see that file).
-    if [[ "$cms" == wordpress ]]; then
-        cp "$root/composer.json" "$root/composer.lock" "$dir/"
-        # The root version is fixed: Composer would otherwise record the branch or tag name in vendor/.
-        # Without the suffix, because Composer refuses ones like -ci.
-        # No runtime dependencies: this only writes vendor/autoload.php for the plugin's classes.
-        (cd "$dir" && COMPOSER_ROOT_VERSION="${version%%-*}" taskset -c 0-7 composer install --no-dev --no-plugins --no-scripts \
-            --optimize-autoloader --classmap-authoritative --no-interaction --quiet)
-        # composer.json stays: it documents vendor/ (WordPress Plugin Check asks for it).
-        rm "$dir/composer.lock"
-    else
-        relabel_gpl "$dir"
-    fi
-
-    local zip="$dist/$slug-$cms-$version.zip"
-    rm -f "$zip"
-    # git does not keep empty folders: drop them, so a clone gives the same zip.
-    find "$dir" -type d -empty -delete
-    find "$dir" -exec touch -h -d "@$epoch" {} +
-    (cd "$dist/$cms" && find "$folder" -print | LC_ALL=C sort | zip -qX "$zip" -@)
-    zips+=("$(basename "$zip")")
-    echo "build: $zip"
+# The WordPress update file, read by Updates.php.
+update_json() {
+    jq -n --arg version "$version" --arg sha256 "$(sha256sum "$dist/$slug-wordpress-$version.zip" | cut -d' ' -f1)" \
+        --arg requires "$(header 'Requires at least')" --arg php "$(header 'Requires PHP')" --arg tested "$wp_tested" \
+        '{version: $version, sha256: $sha256, requires: $requires, requires_php: $php, tested: $tested}' \
+        >"$dist/$slug-wordpress-update.json"
+    echo "build: $dist/$slug-wordpress-update.json"
 }
 
-# update_xml: the Joomla update feed of this version (manifest <updateservers>). Attach it to every
-# GitHub release. The PHP and Joomla minimums match build/joomla/script.php (the installer also
-# refuses Joomla below 5.4.12 / 6.2.2, which the feed cannot express).
+# sbom <cms>: the runtime packages of composer.lock (none today: the plugin has no third-party code).
+sbom() {
+    local license=MIT
+    [[ "$1" == wordpress ]] || license=GPL-2.0-or-later # see relabel_gpl
+    jq --arg license "$license" --arg name "$slug-$1" --arg version "$version" --arg repo "$repo" \
+        --arg sha256 "$(sha256sum "$dist/$slug-$1-$version.zip" | cut -d' ' -f1)" --arg time "$(date -u -d "@$epoch" +%FT%TZ)" '
+        [.packages[] | {type: "library", "bom-ref": "pkg:composer/\(.name)@\(.version)", name, version,
+            purl: "pkg:composer/\(.name)@\(.version)", licenses: [(.license // [])[] | {license: {name: .}}]}] as $libraries
+        | {bomFormat: "CycloneDX", specVersion: "1.6", version: 1,
+            metadata: {timestamp: $time, component: {type: "application", "bom-ref": "plugin", name: $name, version: $version,
+                licenses: [{license: {id: $license}}], hashes: [{alg: "SHA-256", content: $sha256}],
+                externalReferences: [{type: "vcs", url: $repo}]}},
+            components: $libraries,
+            dependencies: [{ref: "plugin", dependsOn: [$libraries[]["bom-ref"]]}]}' \
+        "$root/composer.lock" >"$dist/$slug-$1-$version.cdx.json"
+    echo "build: $dist/$slug-$1-$version.cdx.json"
+}
+
+# update_xml: the feed the manifest's <updateservers> points to. Minimums match build/joomla/script.php,
+# the only guard for a zip installed by hand.
+# The last security release (bin/last-security-release.xml, if there was one) stays listed after this one: Joomla then marks
+# the update as a security fix for sites that skipped it, and still offers it to a site whose PHP is too old for this one.
 update_xml() {
-    local zip="$slug-joomla-$version.zip" repo="https://github.com/yoolab-dev/$slug" sha
+    local zip="$slug-joomla-$version.zip"
+    local sha
     sha="$(sha512sum "$dist/$zip" | cut -d' ' -f1)"
-    cat > "$dist/$slug-joomla-update.xml" <<XML
+    cat >"$dist/yoolab-synced-elements-for-yootheme-pro-joomla-update.xml" <<XML
 <?xml version="1.0" encoding="utf-8"?>
 <updates>
     <update>
@@ -138,30 +173,47 @@ update_xml() {
             <downloadurl type="full" format="zip">$repo/releases/download/v$version/$zip</downloadurl>
         </downloads>
         <sha512>$sha</sha512>
-        <targetplatform name="joomla" version="(5\\.4|6\\.\\d)"/>
-        <php_minimum>8.3</php_minimum>
+        <targetplatform name="joomla" version="(5\.4|6\.\d)"/>
+        <php_minimum>$(header 'Requires PHP')</php_minimum>
+        <security>$severity</security>
     </update>
+$(cat "$root/bin/last-security-release.xml" 2>/dev/null || true)
 </updates>
 XML
-    echo "build: $dist/$slug-joomla-update.xml"
+    echo "build: $dist/yoolab-synced-elements-for-yootheme-pro-joomla-update.xml"
 }
 
+wordpress() { # one command per line: in a list with && a failure inside a function would go unnoticed
+    stage wordpress "$slug" syncel syncel-wordpress
+    update_json
+    sbom wordpress
+}
+joomla() {
+    stage joomla syncel syncel syncel-joomla
+    update_xml
+    sbom joomla
+}
+
+mkdir -p "$dist"
 case "$target" in
-    wordpress) stage wordpress "$slug" syncel syncel-wordpress ;;
-    joomla)
-        stage joomla syncel syncel syncel-joomla
-        update_xml
-        ;;
+    wordpress | joomla) "$target" ;;
     all)
-        stage wordpress "$slug" syncel syncel-wordpress
-        stage joomla syncel syncel syncel-joomla
-        update_xml
+        wordpress
+        joomla
+        ;;
+    wordpress-org) # for their form, never for a GitHub release: no checksums, no feed
+        stage wordpress-org "$slug" syncel syncel-wordpress
+        exit 0
         ;;
     *)
-        echo "build: unknown target '$target' (wordpress|joomla|all)" >&2
+        echo "build: unknown target '$target' (wordpress|joomla|all|wordpress-org)" >&2
         exit 2
         ;;
 esac
 
-(cd "$dist" && sha256sum "${zips[@]}" > SHA256SUMS)
+# Checksums of this version's files, for whoever downloads them.
+files=()
+[[ "$target" == joomla ]] || files+=("$slug-wordpress-$version.zip" "$slug-wordpress-$version.cdx.json" "$slug-wordpress-update.json")
+[[ "$target" == wordpress ]] || files+=("$slug-joomla-$version.zip" "$slug-joomla-$version.cdx.json" yoolab-synced-elements-for-yootheme-pro-joomla-update.xml)
+(cd "$dist" && sha256sum "${files[@]}" >SHA256SUMS)
 echo "build: $dist/SHA256SUMS"

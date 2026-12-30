@@ -25,7 +25,9 @@ return [
         Builder::class => function (Builder $builder): void {
             $builder->addTypePath(Path::get('./elements/*/element.php', __DIR__));
             // Render context only: the stored page keeps the wrapper (spike S1, SectionUnwrap).
-            $builder->addTransform('render', [SectionUnwrap::class, 'apply']);
+            $builder->addTransform('render', static function (object $node, array $params = []): void {
+                Guard::run('section', static fn() => SectionUnwrap::apply($node));
+            });
         },
     ],
 ];

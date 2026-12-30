@@ -4,7 +4,32 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
-## [Unreleased]
+## [0.4.0] - 2026-12-30
+
+**This version needs PHP 8.4 or newer.** On Joomla, look under *System → System Information*; on WordPress, under
+*Tools → Site Health → Info → Server*. With PHP 8.3, ask your host to switch the site to 8.4 first. Until then your site
+stays on 0.3.0, which keeps working but gets no more updates, security fixes included.
+
+### Added
+
+- **Notice of new versions on WordPress.** The plugins screen shows new releases, with WordPress's own "update now" and
+  automatic updates (off until you turn them on). The downloaded file must match the checksum of the release, or nothing
+  is installed. Versions up to 0.3.0 do not look for updates on WordPress: install this one by hand, once. Joomla already
+  shows new releases under *System → Update → Extensions*.
+- Each release comes with a list of what is inside it (SBOM, CycloneDX format) and a signed record of how it was built.
+
+### Changed
+
+- **WordPress 6.7 or newer is required** (it was 6.4).
+- **PHP 8.4 or newer is required** (it was 8.3). Neither CMS installs this version on an older PHP.
+- **A fault in the plugin never takes a page or a save down.** After an interrupted update or an error in its code, pages
+  show everything but the synced elements and keep their references, so all of it is back once the plugin works again.
+  "Detach on save" keeps the reference when the copy cannot be made.
+- **Author:** Yoolab (https://yoolab.dev, hello@yoolab.dev) in the plugin headers and the licence. Nothing changes on your site.
+
+### Fixed
+
+- **WordPress:** the message after "Convert to synced element" no longer calls the new synced element "Private: …".
 
 ## [0.3.0] - 2026-12-24
 

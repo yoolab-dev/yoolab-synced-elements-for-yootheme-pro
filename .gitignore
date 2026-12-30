@@ -8,3 +8,4 @@
 /.playwright/
 /.playwright-cli/
 /.lab/
+__pycache__/

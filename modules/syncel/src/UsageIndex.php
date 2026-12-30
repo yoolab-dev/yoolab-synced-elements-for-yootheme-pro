@@ -67,7 +67,7 @@ final class UsageIndex
         foreach (is_iterable($library) ? $library : [] as $key => $node) {
             $layout = Library::toLayout($node);
             foreach ($layout !== null ? UsageIndex::collect($layout) : [] as $id) {
-                $uses[$id][] = 'Library: ' . ($names[(string) $key] ?? (string) $key);
+                $uses[$id][] = 'Library: ' . ($names[Typed::string($key)] ?? Typed::string($key));
             }
         }
 

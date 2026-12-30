@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace SyncedElements\Joomla\Listener;
 
 use Joomla\CMS\Factory;
+use SyncedElements\Guard;
 use SyncedElements\Joomla\AdminScreen;
 use YOOtheme\Config;
 use YOOtheme\Metadata;
@@ -21,6 +22,11 @@ final class ConvertListener
     ) {}
 
     public function handle(): void
+    {
+        Guard::run('convert button', $this->add(...));
+    }
+
+    private function add(): void
     {
         if (!AdminScreen::mayCreate(Factory::getApplication()->getIdentity())) {
             return;

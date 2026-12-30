@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace SyncedElements\WordPress;
 
+use SyncedElements\Typed;
+use SyncedElements\Guard;
 use SyncedElements\Resolver;
 use SyncedElements\UsageIndex;
 
@@ -21,7 +23,12 @@ final class UsageIndexer
     /** Option set once every post saved before the plugin was active has been indexed. */
     public const INDEXED = 'syncel_indexed';
 
-    /** Hooked on `save_post` (YOOtheme's builder saves through wp_update_post). */
+    /** Hooked on `save_post` (YOOtheme's builder saves through wp_update_post). The post is stored already: a fault costs the index only. */
+    public static function onSave(int $postId, \WP_Post $post): void
+    {
+        Guard::run('index', static fn() => self::index($postId, $post));
+    }
+
     public static function index(int $postId, \WP_Post $post): void
     {
         if ($post->post_type === 'revision' || wp_is_post_autosave($postId) !== false) {
@@ -29,7 +36,7 @@ final class UsageIndexer
         }
 
         $ids = UsageIndex::fromContent($post->post_content);
-        $current = array_map('intval', (array) get_post_meta($postId, self::META, false));
+        $current = array_map(Typed::int(...), (array) get_post_meta($postId, self::META, false));
         sort($current);
 
         if ($current === $ids) {

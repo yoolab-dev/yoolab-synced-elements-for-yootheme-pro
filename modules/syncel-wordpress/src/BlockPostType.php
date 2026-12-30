@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace SyncedElements\WordPress;
 
+use SyncedElements\Guard;
+
 /**
  * Blocks on WordPress: one private post of type `syncel_block` per block. Its `post_content`
  * holds the builder layout like a page (`<!-- {json} -->`), so the YOOtheme builder edits it like a
@@ -18,6 +20,11 @@ final class BlockPostType
 
     /** Registered on `init`: never in menus, search, REST, feeds or sitemaps. */
     public static function register(): void
+    {
+        Guard::run('post type', self::add(...));
+    }
+
+    private static function add(): void
     {
         register_post_type(self::TYPE, [
             'label' => 'Synced Elements',
@@ -45,9 +52,9 @@ final class BlockPostType
      */
     public static function untrashStatus(string $newStatus, int $postId, string $previousStatus): string
     {
-        return get_post_type($postId) === self::TYPE && in_array($previousStatus, self::STATUSES, true)
+        return Guard::run('restored status', static fn(): string => get_post_type($postId) === self::TYPE && in_array($previousStatus, self::STATUSES, true)
             ? $previousStatus
-            : $newStatus;
+            : $newStatus, $newStatus);
     }
 
     /** Whether a post may be rendered as a block: our type only, usable statuses only. */

@@ -29,7 +29,7 @@ final class Library
 
             $name = $node->name ?? Node::prop($node, 'name');
             $type = Node::type($node);
-            $entries[] = ['id' => (string) $id, 'name' => is_string($name) && trim($name) !== '' ? trim($name) : $type, 'type' => $type];
+            $entries[] = ['id' => Typed::string($id), 'name' => is_string($name) && trim($name) !== '' ? trim($name) : $type, 'type' => $type];
         }
 
         usort($entries, static fn(array $a, array $b): int => strcasecmp($a['name'], $b['name']));

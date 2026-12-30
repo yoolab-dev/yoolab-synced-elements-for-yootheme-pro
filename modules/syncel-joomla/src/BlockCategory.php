@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace SyncedElements\Joomla;
 
+use SyncedElements\Typed;
 use Joomla\CMS\Application\CMSApplication;
 use Joomla\CMS\Cache\CacheControllerFactoryInterface;
 use Joomla\CMS\Factory;
@@ -33,7 +34,7 @@ final class BlockCategory
     /** Category id, 0 before the first block. */
     public function id(): int
     {
-        return $this->id ??= max(0, (int) $this->params()->get(self::PARAM, 0));
+        return $this->id ??= max(0, Typed::int($this->params()->get(self::PARAM)));
     }
 
     /** Category id, creating the category when there is none or it was deleted. */
@@ -67,7 +68,7 @@ final class BlockCategory
             'params' => [],
             'metadata' => [],
         ]);
-        $id = $saved ? (int) $model->getState('category.id') : 0;
+        $id = $saved ? Typed::int($model->getState('category.id')) : 0;
         if ($id === 0) {
             error_log('event=syncel.category_failed level=ERROR reason=' . json_encode((string) $model->getError()));
 
@@ -87,7 +88,7 @@ final class BlockCategory
         $query = $db->createQuery()->select('COUNT(*)')->from($db->quoteName('#__viewlevels'))
             ->where($db->quoteName('id') . ' = :id')->bind(':id', $level, ParameterType::INTEGER);
 
-        return (int) $db->setQuery($query)->loadResult() > 0 ? self::SPECIAL : 1;
+        return Typed::int($db->setQuery($query)->loadResult()) > 0 ? self::SPECIAL : 1;
     }
 
     private function exists(int $id): bool
@@ -98,7 +99,7 @@ final class BlockCategory
             ->where($db->quoteName('extension') . ' = ' . $db->quote('com_content'))
             ->bind(':id', $id, ParameterType::INTEGER);
 
-        return (int) $db->setQuery($query)->loadResult() > 0;
+        return Typed::int($db->setQuery($query)->loadResult()) > 0;
     }
 
     /** Read from the table, not from PluginHelper: its cached copy may predate the category. */

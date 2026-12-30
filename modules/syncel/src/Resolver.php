@@ -55,7 +55,7 @@ final class Resolver
      * Builder nodes are decoded JSON (stdClass); the element only calls this for such a node.
      *
      * @param \stdClass            $node   the instance node; its children are replaced
-     * @param array<string, mixed> $params transform params; `path` = ancestors
+     * @param array<mixed> $params transform params; `path` = ancestors
      */
     public function inject(\stdClass $node, array $params): void
     {
@@ -100,7 +100,7 @@ final class Resolver
      * the open builder keeps showing the instance until it is reloaded (YOOtheme's save does not
      * send the layout back). A missing or cyclic block keeps the reference and drops the mark.
      *
-     * @param array<string, mixed> $params
+     * @param array<mixed> $params
      */
     public function detach(\stdClass $node, array $params): void
     {
@@ -118,8 +118,10 @@ final class Resolver
             return;
         }
 
+        // The copy first: after a fault the page must still hold the reference.
+        $rows = self::rows($block);
         $node->type = 'fragment';
-        $node->children = self::rows($block);
+        $node->children = $rows;
         self::unsetProps($node, ['block', 'detach', 'error']);
     }
 

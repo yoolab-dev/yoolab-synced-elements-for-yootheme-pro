@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace SyncedElements\Joomla;
 
+use SyncedElements\Typed;
 use Joomla\CMS\Factory;
 use Joomla\Database\DatabaseInterface;
 use SyncedElements\Resolver;
@@ -67,8 +68,8 @@ final class Placements
                 ->order($db->quoteName('title'));
 
             foreach ($db->setQuery($query)->loadObjectList() as $row) {
-                foreach (self::blocks($kind, (string) $row->layout) as $block) {
-                    $this->uses[$block][] = ['kind' => $kind, 'id' => (int) $row->id, 'title' => (string) $row->title];
+                foreach (self::blocks($kind, Typed::string($row->layout)) as $block) {
+                    $this->uses[$block][] = ['kind' => $kind, 'id' => Typed::int($row->id), 'title' => Typed::string($row->title)];
                 }
             }
         }

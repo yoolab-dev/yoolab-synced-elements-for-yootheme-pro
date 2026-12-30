@@ -1,9 +1,9 @@
 === Yoolab Synced Elements for YOOtheme Pro ===
-Contributors: lucascouts
+Contributors: adioskid
 Tags: yootheme, page builder, reusable blocks, synced, global
-Requires at least: 6.4
+Requires at least: 6.7
 Tested up to: 7.2
-Requires PHP: 8.3
+Requires PHP: 8.4
 Stable tag: {{VERSION}}
 License: MIT
 License URI: https://opensource.org/license/mit
@@ -66,6 +66,11 @@ Yes, from version 0.3.0, for Joomla 5.4 and 6. It is a separate package on GitHu
 == Changelog ==
 
 The full changelog is in CHANGELOG.md on GitHub: https://github.com/yoolab-dev/yoolab-synced-elements-for-yootheme-pro/blob/main/CHANGELOG.md
+
+= 0.4.0 =
+* Needs PHP 8.4 and WordPress 6.7 or newer.
+* A fault in the plugin never takes a page or a save down.
+* The message after converting no longer says "Private: …".
 
 = 0.3.0 =
 * Joomla support, as a separate package on GitHub.

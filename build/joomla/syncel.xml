@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <extension type="plugin" group="system" method="upgrade">
     <name>System - Yoolab Synced Elements for YOOtheme Pro</name>
-    <author>Lucas C.S.</author>
-    <authorEmail>lucascs@protonmail.com</authorEmail>
-    <authorUrl>https://github.com/lucascouts</authorUrl>
+    <author>Yoolab</author>
+    <authorEmail>hello@yoolab.dev</authorEmail>
+    <authorUrl>https://yoolab.dev</authorUrl>
     <version>{{VERSION}}</version>
     <description>Design an element, a section or a whole layout once in the YOOtheme Pro builder and place it on many pages. Open it in Components → Synced Elements.</description>
     <creationDate>{{DATE}}</creationDate>
-    <copyright>(C) 2026 Yoolab Synced Elements for YOOtheme Pro contributors</copyright>
+    <copyright>(C) 2026 Yoolab</copyright>
     <license>MIT</license>
     <namespace path="src">Joomla\Plugin\System\Syncel</namespace>
     <scriptfile>script.php</scriptfile>
