@@ -6,6 +6,10 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Changed
+
+- **Author:** Yoolab (https://yoolab.dev, hello@yoolab.dev) in the plugin headers and the licence. Nothing changes on your site.
+
 ## [0.3.0] - 2026-12-24
 
 Adds Joomla. Tested with Joomla 6.2.2 and 5.4.12 and with WordPress 7.2, each with YOOtheme Pro

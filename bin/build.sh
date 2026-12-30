@@ -40,7 +40,7 @@ fi
 relabel_gpl() {
     local dir="$1" file after
     local license='GNU General Public License version 2 or later; see LICENSE.txt'
-    local notice="/**\\n * Yoolab Synced Elements for YOOtheme Pro\\n *\\n * @copyright (C) 2026 Yoolab Synced Elements for YOOtheme Pro contributors\\n * @license   $license\\n */"
+    local notice="/**\\n * Yoolab Synced Elements for YOOtheme Pro\\n *\\n * @copyright (C) 2026 Yoolab\\n * @license   $license\\n */"
     local guard='^\\?defined\(.?_JEXEC.?\) or (die|exit);'
 
     rm "$dir/LICENSE"

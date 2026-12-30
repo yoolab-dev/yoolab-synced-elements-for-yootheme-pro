@@ -4,8 +4,8 @@
  * Plugin URI: https://github.com/yoolab-dev/yoolab-synced-elements-for-yootheme-pro
  * Description: Builder content stored once and placed on many pages; edit it in one place. Dynamic content resolves against each page.
  * Version: {{VERSION}}
- * Author: Lucas C.S.
- * Author URI: https://github.com/lucascouts
+ * Author: Yoolab
+ * Author URI: https://yoolab.dev
  * License: MIT
  * License URI: https://opensource.org/license/mit
  * Text Domain: yoolab-synced-elements-for-yootheme-pro
