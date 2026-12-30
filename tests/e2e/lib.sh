@@ -3,6 +3,7 @@
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 root="$(cd "$here/../.." && pwd)"
 slug=yoolab-synced-elements-for-yootheme-pro
+lab=syncel-hardening-lab # the containers are named after it
 declare -A base=([wordpress]=http://localhost:8940 [joomla]=http://localhost:8941 [joomla54]=http://localhost:8942)
 declare -A database=([wordpress]=wordpress [joomla]=joomla6 [joomla54]=joomla54)
 declare -A folder=([wordpress]="wp-content/plugins/$slug" [joomla]=plugins/system/syncel [joomla54]=plugins/system/syncel)
@@ -65,5 +66,23 @@ side_by_side() { # <script> <site...>: the script for each site, all at the same
     trap - EXIT INT TERM
     return "$status"
 }
-log_since() { compose logs --since "$2" "$1" 2>&1; } # <site> <time>: the web server's and PHP's log
-now() { date -u +%FT%TZ; }
+log_mark() { # <site>: writes a line of its own into the site's log, and prints it
+    local line="e2e-$EPOCHSECONDS-$RANDOM$RANDOM$RANDOM"
+    # shellcheck disable=SC2016 # sh expands it
+    docker exec "$lab-$1-1" sh -c 'echo "$1" >/proc/1/fd/2' sh "$line"
+    echo "$line"
+}
+log_since() { # <site> <that line>: what the web server and PHP logged after it. Docker collects the output with a delay: a second line, written now, shows that nothing is missing
+    local end from="${2#e2e-}" text
+    end="$(log_mark "$1")"
+    for _ in $(seq 200); do
+        if text="$(docker logs --since "${from%%-*}" "$lab-$1-1" 2>&1 | awk -v from="$2" -v to="$end" \
+            'index($0, to) { end = 1 } start && !end { print } index($0, from) { start = 1 } END { exit !(start && end) }')"; then
+            echo "$text"
+            return
+        fi
+        sleep 0.05
+    done
+    echo "FAIL $1: the log does not show the lines written into it" >&2
+    return 1
+}
