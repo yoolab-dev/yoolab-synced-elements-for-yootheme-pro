@@ -1,5 +1,5 @@
 === Yoolab Synced Elements for YOOtheme Pro ===
-Contributors: lucascouts
+Contributors: adioskid
 Tags: yootheme, page builder, reusable blocks, synced, global
 Requires at least: 6.4
 Tested up to: 7.2
