@@ -28,7 +28,7 @@ return [
         // Modules load on after_setup_theme, before init.
         'init' => [BlockPostType::class => '@register'],
         'admin_menu' => [AdminPage::class => '@register'],
-        'save_post' => [UsageIndexer::class => [['@index', 10, 2]]],
+        'save_post' => [UsageIndexer::class => [['@onSave', 10, 2]]],
         // After the block is stored; the pages using it are found through the index.
         'save_post_' . BlockPostType::TYPE => [CachePurger::class => [['@changed', 20]]],
         'trashed_post' => [CachePurger::class => '@changed'],

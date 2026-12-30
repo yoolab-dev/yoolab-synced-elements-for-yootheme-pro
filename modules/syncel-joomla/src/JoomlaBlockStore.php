@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace SyncedElements\Joomla;
 
+use SyncedElements\Typed;
 use Joomla\CMS\Application\CMSApplication;
 use Joomla\CMS\Factory;
 use Joomla\CMS\Router\Route;
@@ -145,14 +146,14 @@ final class JoomlaBlockStore implements BlockStore
         }
 
         return array_map(static fn(\stdClass $r): array => [
-            'id' => (int) $r->id,
-            'title' => (string) $r->title,
-            'state' => (int) $r->state,
-            'catid' => (int) $r->catid,
-            'created_by' => (int) $r->created_by,
-            'modified' => (string) $r->modified,
-            'introtext' => (string) $r->introtext,
-            'content' => (string) $r->fulltext,
+            'id' => Typed::int($r->id),
+            'title' => Typed::string($r->title),
+            'state' => Typed::int($r->state),
+            'catid' => Typed::int($r->catid),
+            'created_by' => Typed::int($r->created_by),
+            'modified' => Typed::string($r->modified),
+            'introtext' => Typed::string($r->introtext),
+            'content' => Typed::string($r->fulltext),
         ], $db->setQuery($query)->loadObjectList());
     }
 
@@ -181,7 +182,7 @@ final class JoomlaBlockStore implements BlockStore
             'images' => [],
             'urls' => [],
         ]);
-        $id = $saved ? (int) $model->getState('article.id') : 0;
+        $id = $saved ? Typed::int($model->getState('article.id')) : 0;
         if ($id === 0) {
             error_log('event=syncel.block_create_failed level=ERROR reason=' . json_encode((string) $model->getError()));
         }
@@ -237,7 +238,7 @@ final class JoomlaBlockStore implements BlockStore
 
         foreach ($db->setQuery($query)->loadObjectList() as $style) {
             if ((new Registry($style->params))->get('yootheme')) {
-                return (int) $style->id;
+                return Typed::int($style->id);
             }
         }
 

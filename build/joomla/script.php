@@ -28,7 +28,7 @@ return new class () implements InstallerScriptInterface {
         return true;
     }
 
-    /** This file keeps to syntax older PHP can read: the plugin's own code targets PHP 8.3. */
+    /** This file keeps to syntax older PHP can read: the plugin's own code targets PHP 8.4. */
     public function preflight(string $type, InstallerAdapter $adapter): bool
     {
         if ($type === 'uninstall') {
@@ -36,8 +36,8 @@ return new class () implements InstallerScriptInterface {
         }
 
         $problems = [];
-        if (PHP_VERSION_ID < 80300) {
-            $problems[] = 'PHP 8.3 or newer (this site runs ' . PHP_VERSION . ')';
+        if (PHP_VERSION_ID < 80400) {
+            $problems[] = 'PHP 8.4 or newer (this site runs ' . PHP_VERSION . ')';
         }
         // The releases that fixed the critical 2026 core advisories (CVE-2026-133347 last).
         $minimum = version_compare(JVERSION, '6.0', '>=') ? '6.2.2' : '5.4.12';
@@ -68,9 +68,10 @@ return new class () implements InstallerScriptInterface {
         }
 
         $db = Factory::getContainer()->get(DatabaseInterface::class);
-        $category = (int) $db->setQuery($db->createQuery()->select('MIN(' . $db->quoteName('id') . ')')->from($db->quoteName('#__categories'))
+        $found = $db->setQuery($db->createQuery()->select('MIN(' . $db->quoteName('id') . ')')->from($db->quoteName('#__categories'))
             ->where($db->quoteName('extension') . ' = ' . $db->quote('com_content'))
             ->where($db->quoteName('note') . ' = ' . $db->quote('Yoolab Synced Elements for YOOtheme Pro')))->loadResult();
+        $category = is_numeric($found) ? (int) $found : 0;
         if ($category > 0) {
             $db->setQuery($db->createQuery()->update($db->quoteName('#__extensions'))
                 ->set($db->quoteName('params') . ' = ' . $db->quote('{"category":' . $category . '}'))

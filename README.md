@@ -1,6 +1,6 @@
 # Yoolab Synced Elements for YOOtheme Pro
 
-**Status:** 0.3.0, for WordPress and Joomla.
+**Status:** 0.4.0, for WordPress and Joomla.
 
 | Works | Not yet |
 |---|---|
@@ -22,21 +22,41 @@ against the page it is placed on.
 
 - YOOtheme Pro **5.0.60** or later (5.0.x). Older versions let anyone run code on the server
   (CVE-2026-154967), so the plugin stays off there: synced elements are hidden, nothing is deleted.
-- WordPress 6.4+, or Joomla 5.4.12+ / 6.2.2+.
-- PHP 8.3+.
+- WordPress 6.7+, or Joomla 5.4.12+ / 6.2.2+.
+- PHP 8.4+.
+
+## Install and update
+
+Download the zip for your CMS from the
+[latest release](https://github.com/yoolab-dev/yoolab-synced-elements-for-yootheme-pro/releases/latest) and install it like
+any plugin. On Joomla, enable "System - Yoolab Synced Elements for YOOtheme Pro" afterwards.
+
+- **WordPress** shows new versions on the plugins screen from 0.4.0 on, with "update now" and automatic updates (off until
+  you turn them on). Coming from 0.3.0 or older, upload the new zip over the old one once. Synced elements and pages are kept.
+- **Joomla** offers new versions in the extension manager.
+- Neither CMS installs a file that does not match the checksum of the release. Check a download yourself: `SHA256SUMS`, or
+  `gh attestation verify <file> --repo yoolab-dev/yoolab-synced-elements-for-yootheme-pro` (from 0.4.0).
+
+**When the plugin breaks** (an update that stopped halfway, an error in its code), your pages go on without the synced
+elements, and the builder saves pages as usual: they keep the reference, so everything is back when the plugin works again.
+The PHP error log names the fault, and WordPress says on the dashboard when the plugin could not start.
 
 ## Development
 
 ```sh
 composer install
-composer check            # pint, PHPStan (level 8, PHP 8.3 syntax), Pest
-bin/build.sh all 0.0.0-dev  # reproducible zips + SHA256SUMS in dist/
-pre-commit install        # gitleaks before every commit
+composer check               # Pint, PHPStan (level 10, PHP 8.4 syntax), Pest
+bin/build.sh all 0.4.0       # dist/: both zips, their update files and SBOMs, SHA256SUMS; attach all of it to every
+                             # release; reproducible: same commit, same bytes
+pre-commit install           # gitleaks before every commit
+tests/e2e/lab/setup.sh       # once: WordPress, Joomla 6 and Joomla 5.4 with YOOtheme Pro (commercial, so never in CI)
+tests/e2e/run.sh             # over HTTP and in the builder, on the three sites; BROWSER=firefox: another browser
+tests/e2e/faults.py wordpress       # the plugin broken in every way (also joomla, joomla54)
+VERSION=0.4.0 tests/e2e/upgrade.sh  # over the last release, then an update offered and installed by the CMS
 ```
 
-The checks on a real site need YOOtheme Pro (commercial), so they run locally only, never in CI:
-[`tests/integration`](tests/integration/README.md) (WordPress) and `tests/e2e/joomla.py` (Joomla,
-usage in the file).
+Before saying a new YOOtheme version is supported, run `tests/e2e/run.sh` on it: "Convert to synced element" uses builder
+internals that are not a public API. If they change, the script turns itself off and "Save in Library" stays as it is.
 
 ## Licence
 

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace SyncedElements\WordPress;
 
 use SyncedElements\Dependents;
+use SyncedElements\Guard;
 
 /**
  * When a block is saved, trashed or restored, the pages showing it are stale in every page cache.
@@ -24,6 +25,12 @@ final class CachePurger
     /** Hooked on save_post_syncel_block, trashed_post and untrashed_post. */
     public function changed(int $postId): void
     {
+        // The post is stored already: a fault here must not look like a failed save.
+        Guard::run('cache purge', fn() => $this->remember($postId));
+    }
+
+    private function remember(int $postId): void
+    {
         if (get_post_type($postId) !== BlockPostType::TYPE || wp_is_post_revision($postId) !== false) {
             return;
         }
@@ -40,19 +47,25 @@ final class CachePurger
         $this->changed = [];
 
         foreach ($blocks as $blockId) {
-            $ids = Dependents::of(
-                $blockId,
-                static fn(int $id): array => array_map(static fn(\WP_Post $p): int => $p->ID, UsageIndexer::posts($id)),
-                static fn(int $id): bool => get_post_type($id) === BlockPostType::TYPE,
-            );
-
-            foreach ($ids as $id) {
-                clean_post_cache($id);
-                self::purge($id);
-            }
-
-            do_action('syncel/block_changed', $blockId, $ids);
+            // Other plugins' code runs in here: what one of them breaks must not reach the other blocks, nor the response.
+            Guard::run('cache purge', static fn() => self::announce($blockId));
         }
+    }
+
+    private static function announce(int $blockId): void
+    {
+        $ids = Dependents::of(
+            $blockId,
+            static fn(int $id): array => array_map(static fn(\WP_Post $p): int => $p->ID, UsageIndexer::posts($id)),
+            static fn(int $id): bool => get_post_type($id) === BlockPostType::TYPE,
+        );
+
+        foreach ($ids as $id) {
+            clean_post_cache($id);
+            self::purge($id);
+        }
+
+        do_action('syncel/block_changed', $blockId, $ids);
     }
 
     /** Page caches with a documented per-post purge; each only when it is active. */

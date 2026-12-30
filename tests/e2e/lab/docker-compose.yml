@@ -1,0 +1,81 @@
+# Synced Elements's own e2e lab: WordPress, Joomla 6 and Joomla 5.4, each with YOOtheme Pro. Local only;
+# every credential here is a throwaway. Start and install with ./setup.sh, remove with
+# `./compose.sh down -v`. Separate from page-builder/sandbox, so other sessions are not disturbed.
+#   WordPress http://localhost:8940 · Joomla 6 http://localhost:8941 · Joomla 5.4 http://localhost:8942
+#   (admin / yootheme-local-123)
+# Gap vs. a real site: fresh installs without content, no HTTPS, one shared database server.
+name: syncel-hardening-lab
+
+x-joomla: &joomla
+  depends_on:
+    db: { condition: service_healthy }
+
+x-joomla-env: &joomla-env
+  JOOMLA_DB_HOST: db
+  JOOMLA_DB_USER: root
+  JOOMLA_DB_PASSWORD: lab-local
+  JOOMLA_DB_TYPE: mysqli
+  JOOMLA_SITE_NAME: Synced Elements Lab
+  JOOMLA_ADMIN_USER: Admin
+  JOOMLA_ADMIN_USERNAME: admin
+  JOOMLA_ADMIN_PASSWORD: yootheme-local-123
+  JOOMLA_ADMIN_EMAIL: admin@example.test
+
+x-wp-env: &wp-env
+  WORDPRESS_DB_HOST: db
+  WORDPRESS_DB_USER: root
+  WORDPRESS_DB_PASSWORD: lab-local
+  WORDPRESS_DB_NAME: wordpress
+  WORDPRESS_CONFIG_EXTRA: "define('WP_ENVIRONMENT_TYPE', 'local');"
+
+services:
+  db:
+    image: mariadb:lts@sha256:b34e1f2b9d369e43e98f3345357ad009bbbe05ccba97c83f1ee616b6f614d021
+    environment:
+      MARIADB_ROOT_PASSWORD: lab-local
+      MARIADB_DATABASE: wordpress
+    volumes: [db:/var/lib/mysql]
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 3s
+      retries: 40
+
+  wordpress:
+    image: wordpress:7.2.0-php8.4-apache@sha256:c81b13da3c29dd72bc8d54f989239b1d6c39b8bcf9901c3de08b0f159bdc973e
+    depends_on:
+      db: { condition: service_healthy }
+    ports: ["127.0.0.1:8940:80"]
+    environment: *wp-env
+    volumes: [wp-html:/var/www/html]
+
+  wp-cli:
+    image: wordpress:cli-php8.4@sha256:7da175c88b14338ff0ca9ae97171681b4c6254bec45a0c74fc8e939381835165
+    profiles: [tools]
+    user: "33:33"
+    depends_on: [wordpress]
+    environment: *wp-env
+    volumes:
+      - wp-html:/var/www/html
+      - ${YOOTHEME_ZIPS:?use compose.sh}/yootheme_wp_${YOOTHEME_VERSION:-5.0.60}.zip:/pkg/yootheme_wp.zip:ro
+      - ../../../dist:/dist:ro
+      - ..:/e2e:ro
+
+  joomla:
+    <<: *joomla
+    image: joomla:latest@sha256:3cf32db257d49ed3927a11964468022c1a2a6107c1a22cd404bd409895a82e7b # 6.2.2, PHP 8.4
+    ports: ["127.0.0.1:8941:80"]
+    environment: { <<: *joomla-env, JOOMLA_DB_NAME: joomla6 }
+    volumes: [j6-html:/var/www/html]
+
+  joomla54:
+    <<: *joomla
+    build: { context: ., dockerfile: Dockerfile.joomla54 } # 5.4.12, PHP 8.4
+    ports: ["127.0.0.1:8942:80"]
+    environment: { <<: *joomla-env, JOOMLA_DB_NAME: joomla54 }
+    volumes: [j54-html:/var/www/html]
+
+volumes:
+  db:
+  wp-html:
+  j6-html:
+  j54-html:

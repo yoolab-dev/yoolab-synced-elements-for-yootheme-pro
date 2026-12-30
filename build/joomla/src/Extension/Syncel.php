@@ -6,6 +6,7 @@ namespace Joomla\Plugin\System\Syncel\Extension;
 
 defined('_JEXEC') or exit;
 
+use SyncedElements\Typed;
 use Joomla\CMS\Event\Menu\PreprocessMenuItemsEvent;
 use Joomla\CMS\Event\Model\AfterChangeStateEvent;
 use Joomla\CMS\Event\Model\AfterSaveEvent;
@@ -14,6 +15,7 @@ use Joomla\CMS\Language\Text;
 use Joomla\CMS\Plugin\CMSPlugin;
 use Joomla\Event\Priority;
 use Joomla\Event\SubscriberInterface;
+use SyncedElements\Guard;
 use SyncedElements\Joomla\AdminScreen;
 use SyncedElements\Joomla\BlockCategory;
 use SyncedElements\Joomla\CachePurger;
@@ -48,14 +50,17 @@ final class Syncel extends CMSPlugin implements SubscriberInterface
 
     public function onAfterInitialise(): void
     {
+        Guard::run('boot', $this->boot(...));
+    }
+
+    private function boot(): void
+    {
         $app = $this->getApplication();
         // Not app(Config)->get('theme.version'): YOOtheme fills it later in the request.
         $manifest = JPATH_ROOT . '/templates/yootheme/templateDetails.xml';
         if ($app === null || !is_file($manifest)) {
             return; // YOOtheme Pro is not installed: stay inert.
         }
-
-        require_once dirname(__DIR__, 2) . '/autoload.php';
 
         $version = ThemeVersion::fromManifest(file_get_contents($manifest));
         if (!ThemeVersion::supported($version)) {
@@ -67,11 +72,11 @@ final class Syncel extends CMSPlugin implements SubscriberInterface
 
             return;
         }
-        $this->supported = true;
 
         if (class_exists(Application::class, false)) {
             Application::getInstance()->load(dirname(__DIR__, 2) . '/modules/*/bootstrap.php');
         }
+        $this->supported = true;
     }
 
     /** Tells whoever can update extensions why the plugin is off; never on the login screen. */
@@ -102,14 +107,14 @@ final class Syncel extends CMSPlugin implements SubscriberInterface
     public function onPreprocessMenuItems(PreprocessMenuItemsEvent $event): void
     {
         if ($this->supported) {
-            AdminScreen::menu($event);
+            Guard::run('menu', static fn() => AdminScreen::menu($event));
         }
     }
 
     public function onContentAfterSave(AfterSaveEvent $event): void
     {
         if (in_array($event->getContext(), ['com_content.article', 'com_content.form'], true)) {
-            $this->changed([(int) ($event->getItem()->id ?? 0)]);
+            $this->changed([Typed::int($event->getItem()->id ?? 0)]);
         }
     }
 
@@ -124,8 +129,11 @@ final class Syncel extends CMSPlugin implements SubscriberInterface
     private function changed(array $articleIds): void
     {
         if ($this->supported) {
-            $category = new BlockCategory();
-            (new CachePurger($category, new JoomlaBlockStore($category)))->changed($articleIds);
+            // The article is stored already: a fault here must not look like a failed save.
+            Guard::run('cache purge', static function () use ($articleIds): void {
+                $category = new BlockCategory();
+                (new CachePurger($category, new JoomlaBlockStore($category)))->changed($articleIds);
+            });
         }
     }
 }

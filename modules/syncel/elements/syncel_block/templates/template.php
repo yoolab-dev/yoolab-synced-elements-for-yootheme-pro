@@ -9,6 +9,7 @@
  */
 
 use SyncedElements\BlockStore;
+use SyncedElements\Guard;
 use SyncedElements\Node;
 use SyncedElements\Resolver;
 
@@ -48,7 +49,7 @@ if ($isCustomizer) {
 
     // The block is shared: it opens in its own builder, and closing that comes back here. Also
     // offered for a cycle or a draft: the original is where those get fixed.
-    $edit = $id > 0 ? \YOOtheme\app(BlockStore::class)->editUrl($id) : null;
+    $edit = $id > 0 ? Guard::run('edit link', static fn(): ?string => \YOOtheme\app(BlockStore::class)->editUrl($id)) : null;
     if ($edit !== null) {
         $href = $this->e($edit);
         echo '<div class="syncel-toolbar uk-margin-small-bottom uk-text-right"><a class="uk-button uk-button-default uk-button-small" target="_top" href="' . $href . '">Edit original</a></div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- View::e() escaped the URL
@@ -57,3 +58,4 @@ if ($isCustomizer) {
 
 echo $builder->render($children); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- HTML rendered by the YOOtheme builder, escaped by each element template
 echo $el->end(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- closing tag
+// end

@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace SyncedElements\WordPress;
 
+use SyncedElements\Typed;
+use SyncedElements\Guard;
 use SyncedElements\Library;
 use SyncedElements\UsageIndex;
 use YOOtheme\Storage;
@@ -21,10 +23,10 @@ final class AdminPage
 
     private const ACTIONS = ['new', 'import', 'duplicate', 'trash', 'reindex'];
 
-    /** Fixed notices, picked by key from the redirect: request input is never echoed. */
     /** HTML allowed in the "Used in" lists: links to the pages using a block. */
     private const LINK_ONLY = ['a' => ['href' => true]];
 
+    /** Fixed notices, picked by key from the redirect: request input is never echoed. */
     private const NOTICES = [
         'duplicated' => 'Synced element duplicated.',
         'trashed' => 'Synced element moved to the trash. Pages that placed it now show nothing there.',
@@ -35,6 +37,11 @@ final class AdminPage
     public function __construct(private readonly WpBlockStore $store) {}
 
     public function register(): void
+    {
+        Guard::run('menu', $this->add(...));
+    }
+
+    private function add(): void
     {
         $hook = add_theme_page('Synced Elements', 'Synced Elements', 'edit_theme_options', self::SLUG, [$this, 'render']);
         if ($hook !== false) {
@@ -49,7 +56,7 @@ final class AdminPage
             return;
         }
 
-        if (sanitize_text_field(wp_unslash((string) ($_SERVER['REQUEST_METHOD'] ?? 'GET'))) !== 'POST') {
+        if (sanitize_text_field(Typed::string(wp_unslash($_SERVER['REQUEST_METHOD'] ?? 'GET'))) !== 'POST') {
             // Posts saved before the plugin was active: index them on the first visit.
             if (!get_option(UsageIndexer::INDEXED)) {
                 UsageIndexer::backfill();
@@ -58,7 +65,7 @@ final class AdminPage
             return;
         }
 
-        $action = sanitize_key(wp_unslash((string) ($_POST['syncel_action'] ?? '')));
+        $action = sanitize_key(Typed::string(wp_unslash($_POST['syncel_action'] ?? '')));
         if (!in_array($action, self::ACTIONS, true)) {
             return;
         }
@@ -66,12 +73,12 @@ final class AdminPage
 
         switch ($action) {
             case 'new':
-                $title = sanitize_text_field(wp_unslash((string) ($_POST['syncel_title'] ?? '')));
+                $title = sanitize_text_field(Typed::string(wp_unslash($_POST['syncel_title'] ?? '')));
                 $this->open($this->store->create($title !== '' ? $title : 'Untitled synced element', (object) ['type' => 'layout', 'children' => []]));
 
                 return;
             case 'import':
-                $key = sanitize_text_field(wp_unslash((string) ($_POST['syncel_entry'] ?? '')));
+                $key = sanitize_text_field(Typed::string(wp_unslash($_POST['syncel_entry'] ?? '')));
                 $this->open($this->import($key));
 
                 return;
@@ -116,7 +123,7 @@ final class AdminPage
     private function renderList(): void
     {
         // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- a key looked up in a fixed list of messages
-        $notice = sanitize_key(wp_unslash((string) ($_GET['syncel_notice'] ?? '')));
+        $notice = sanitize_key(Typed::string(wp_unslash($_GET['syncel_notice'] ?? '')));
         if (isset(self::NOTICES[$notice])) {
             $class = $notice === 'failed' ? 'notice-error' : 'notice-success';
             echo '<div class="notice ' . esc_attr($class) . ' is-dismissible"><p>' . esc_html(self::NOTICES[$notice]) . '</p></div>';

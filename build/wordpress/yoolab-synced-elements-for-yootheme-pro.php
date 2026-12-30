@@ -9,8 +9,9 @@
  * License: MIT
  * License URI: https://opensource.org/license/mit
  * Text Domain: yoolab-synced-elements-for-yootheme-pro
- * Requires at least: 6.4
- * Requires PHP: 8.3
+ * Requires at least: 6.7
+ * Requires PHP: 8.4
+ * Update URI: https://github.com/yoolab-dev/yoolab-synced-elements-for-yootheme-pro
  */
 
 defined('ABSPATH') || exit();
@@ -19,40 +20,67 @@ use SyncedElements\ThemeVersion;
 use YOOtheme\Application;
 use YOOtheme\Config;
 
+// First and on its own, so a release that breaks can still be replaced from the dashboard. Not in a WordPress.org build.
+if (is_file(__DIR__ . '/modules/syncel-wordpress/src/Updates.php')) {
+    require_once __DIR__ . '/modules/syncel-wordpress/src/Updates.php';
+    (new \SyncedElements\WordPress\Updates(
+        plugin_basename(__FILE__),
+        'https://github.com/yoolab-dev/yoolab-synced-elements-for-yootheme-pro',
+        'yoolab-synced-elements-for-yootheme-pro',
+        'Yoolab Synced Elements for YOOtheme Pro',
+    ))->register();
+}
+
 // Based on the YOOtheme Starter Plugin entry file (MIT, see NOTICE).
 // Priority 20: YOOtheme sets theme.version on after_setup_theme 10.
-add_action('after_setup_theme', function () {
+add_action('after_setup_theme', static function (): void {
     // YOOtheme Pro is not the active theme: stay inert.
     if (!class_exists(Application::class, false)) {
         return;
     }
 
-    require __DIR__ . '/vendor/autoload.php';
+    try {
+        // Requiring a missing file ends the request; no catch would see it.
+        is_file(__DIR__ . '/modules/syncel/autoload.php') || throw new \RuntimeException('Missing file: autoload.php');
+        require_once __DIR__ . '/modules/syncel/autoload.php';
 
-    $version = \YOOtheme\app(Config::class)->get('theme.version');
+        $version = \YOOtheme\app(Config::class)->get('theme.version');
+        if (ThemeVersion::supported($version)) {
+            Application::getInstance()->load(__DIR__ . '/modules/*/bootstrap.php');
 
-    if (!ThemeVersion::supported($version)) {
-        // No element, no output. Admins see why; the WARN is logged on admin requests only, so the
-        // front end of an outdated site does not flood the log.
-        if (is_admin()) {
-            error_log(ThemeVersion::logLine($version)); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log -- structured ERROR line, admin only
-            add_action('admin_notices', function () use ($version) {
-                if (!current_user_can('update_themes')) {
-                    return;
-                }
+            return;
+        }
+    } catch (\Throwable $e) {
+        // A damaged installation, an interrupted update for example: the site goes on without the plugin. Uses none of its files.
+        error_log('syncel ' . json_encode(['event' => 'failed', 'level' => 'error', 'where' => 'boot', 'error' => $e::class, 'message' => $e->getMessage(), 'at' => basename($e->getFile()) . ':' . $e->getLine()], JSON_UNESCAPED_SLASHES | JSON_INVALID_UTF8_SUBSTITUTE)); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log -- structured ERROR line
+        add_action('admin_notices', static function (): void {
+            if (current_user_can('activate_plugins')) {
                 printf(
                     '<div class="notice notice-error"><p>%s</p></div>',
-                    esc_html(sprintf(
-                        'Yoolab Synced Elements for YOOtheme Pro is inactive: it needs YOOtheme Pro %2$s or later, and this site runs %1$s. Update YOOtheme Pro.',
-                        is_string($version) && $version !== '' ? $version : '(unknown version)',
-                        ThemeVersion::MINIMUM,
-                    )),
+                    esc_html__('Yoolab Synced Elements could not start. Pages show nothing where a synced element is placed until the plugin works again; nothing is deleted. The PHP error log has the reason; installing the plugin again usually repairs it.', 'yoolab-synced-elements-for-yootheme-pro'),
                 );
-            });
-        }
+            }
+        });
 
         return;
     }
 
-    Application::getInstance()->load(__DIR__ . '/modules/*/bootstrap.php');
+    // No element, no output. Admins see why; the WARN is logged on admin requests only, so the
+    // front end of an outdated site does not flood the log.
+    if (is_admin()) {
+        error_log(ThemeVersion::logLine($version)); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log -- structured WARN line, admin only
+        add_action('admin_notices', static function () use ($version): void {
+            if (!current_user_can('update_themes')) {
+                return;
+            }
+            printf(
+                '<div class="notice notice-error"><p>%s</p></div>',
+                esc_html(sprintf(
+                    'Yoolab Synced Elements for YOOtheme Pro is inactive: it needs YOOtheme Pro %2$s or later, and this site runs %1$s. Update YOOtheme Pro.',
+                    is_string($version) && $version !== '' ? $version : '(unknown version)',
+                    ThemeVersion::MINIMUM,
+                )),
+            );
+        });
+    }
 }, 20);

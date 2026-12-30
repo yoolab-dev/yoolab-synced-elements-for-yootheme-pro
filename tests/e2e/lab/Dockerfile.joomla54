@@ -1,0 +1,5 @@
+# Joomla 5.4 on the PHP 8.4 image: the plugin needs 8.4, and this needs no third image to keep patched.
+FROM joomla:5.4.12-php8.3-apache@sha256:2445d6dd7044d6a84f42378cd20898e6e5f1ff0e6c929280ce67d4a3897d0284 AS source
+FROM joomla:latest@sha256:3cf32db257d49ed3927a11964468022c1a2a6107c1a22cd404bd409895a82e7b
+RUN rm -rf /usr/src/joomla
+COPY --from=source --chown=www-data:www-data /usr/src/joomla /usr/src/joomla

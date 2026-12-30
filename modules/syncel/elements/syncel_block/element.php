@@ -14,7 +14,7 @@ defined('_JEXEC') || defined('ABSPATH') || exit();
 $syncel_options = ['Pick a synced element' => ''];
 // The list is only needed in the customizer; element.php also loads on visitor requests.
 if (\YOOtheme\app(\YOOtheme\Config::class)->get('app.isCustomizer')) {
-    $syncel_options = Picker::options(\YOOtheme\app(BlockStore::class)->all());
+    $syncel_options = Guard::run('picker', static fn(): array => Picker::options(\YOOtheme\app(BlockStore::class)->all()), $syncel_options);
 }
 
 return [
@@ -32,11 +32,12 @@ return [
             if (!$node instanceof \stdClass) {
                 return;
             }
-            match ($params['context'] ?? null) {
+            // After a fault the page shows nothing here, and a save keeps the reference.
+            Guard::run('synced element', static fn() => match ($params['context'] ?? null) {
                 'render' => \YOOtheme\app(Resolver::class)->inject($node, $params),
                 'save' => \YOOtheme\app(Resolver::class)->detach($node, $params),
                 default => null,
-            };
+            });
         },
     ],
     'fields' => [
@@ -77,3 +78,4 @@ return [
         ],
     ],
 ];
+// end

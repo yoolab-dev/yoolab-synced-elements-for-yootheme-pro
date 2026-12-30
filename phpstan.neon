@@ -1,10 +1,11 @@
 parameters:
-    level: 8
-    phpVersion: 80300
+    level: 10
+    phpVersion: 80400
     dynamicConstantNames:
         - JVERSION
     paths:
         - modules/syncel/src
+        - modules/syncel/autoload.php
         - modules/syncel/bootstrap.php
         - modules/syncel/elements/syncel_block/element.php
         - modules/syncel/elements/syncel_block/templates

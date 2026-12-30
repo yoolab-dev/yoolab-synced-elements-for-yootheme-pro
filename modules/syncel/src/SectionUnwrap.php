@@ -20,8 +20,7 @@ final class SectionUnwrap
     /** Prop set on the wrapper by the convert script. */
     public const MARK = 'syncel_wrap';
 
-    /** @param array<string, mixed> $params */
-    public static function apply(object $node, array $params = []): void
+    public static function apply(object $node): void
     {
         if (Node::type($node) !== 'section' || !Node::prop($node, self::MARK)) {
             return;
