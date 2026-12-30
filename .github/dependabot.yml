@@ -12,7 +12,6 @@ updates:
   - package-ecosystem: docker-compose
     directories:
       - /tests/e2e/lab
-      - /tests/e2e/throwaway
     schedule:
       interval: weekly
     groups:
