@@ -36,7 +36,7 @@ if mode == "prepare":
 
 if mode == "kept":
     body = "`fulltext`" if JOOMLA else "post_content"
-    rows = database(f"SELECT {key}, {'state' if JOOMLA else 'post_status'}, HEX({body}) FROM {table} WHERE {title} LIKE 'E2E upgrade%' ORDER BY 1")
+    rows = database(f"SELECT {key}, {'state' if JOOMLA else 'post_status'}, HEX({body}) FROM {table} WHERE {title} LIKE 'E2E upgrade%' AND {state} ORDER BY 1")
     # Joomla: the category of the synced elements, which the plugin knows by its id.
     params = database("SELECT params FROM #__extensions WHERE element = 'syncel' AND folder = 'system'")[0][0] if JOOMLA else ""
     print(json.dumps([rows, params]))

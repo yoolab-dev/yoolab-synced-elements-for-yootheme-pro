@@ -40,8 +40,8 @@ installed() { # <site>: version as the CMS sees it, and whether it is on
         sql "$1" "SELECT CONCAT(JSON_UNQUOTE(JSON_EXTRACT(manifest_cache, '\$.version')), IF(enabled = 1, ' active', ' inactive')) FROM #__extensions WHERE element = 'syncel' AND folder = 'system'"
     fi
 }
-layouts() { # <site>: a fingerprint of every saved page (deleting the test client moves its empty drafts to the trash)
-    if [[ "$1" == wordpress ]]; then sql "$1" "SELECT COUNT(*), SUM(CRC32(post_content)) FROM #__posts WHERE post_content != ''"; else sql "$1" "SELECT COUNT(*), SUM(CRC32(\`fulltext\`)), SUM(CRC32(introtext)) FROM #__content"; fi
+layouts() { # <site>: a fingerprint of every saved page
+    if [[ "$1" == wordpress ]]; then sql "$1" "SELECT COUNT(*), SUM(CRC32(post_content)) FROM #__posts WHERE post_content != '' AND post_type != 'revision'"; else sql "$1" "SELECT COUNT(*), SUM(CRC32(\`fulltext\`)), SUM(CRC32(introtext)) FROM #__content"; fi
 }
 # shellcheck disable=SC2329 # called through check
 works() { python3 "$here/works.py" "$1" "${2:-on}"; } # <site> [off]
