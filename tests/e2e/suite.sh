@@ -14,7 +14,7 @@ CLI="${PLAYWRIGHT_CLI:-$HOME/.claude/node_modules/.bin/playwright-cli}"
 ENVS=() # for wp: -e "NAME=value"
 fail=0
 
-wp() { compose run --rm -T "${ENVS[@]}" wp-cli wp --user=admin "$@" 2>/dev/null; }
+wp() { compose exec -T "${ENVS[@]}" wp-cli wp --user=admin "$@" 2>/dev/null; }
 joomla() { compose exec -T -u www-data "$TARGET" php cli/joomla.php "$@" 2>&1; }
 db() { sql "$TARGET" "$1"; }
 php_file() { compose exec -T "$TARGET" php "$@"; } # a script inside the container

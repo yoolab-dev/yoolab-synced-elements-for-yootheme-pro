@@ -50,8 +50,8 @@ bin/build.sh all 0.4.0       # dist/: both zips, their update files and SBOMs, S
                              # release; reproducible: same commit, same bytes
 pre-commit install           # gitleaks before every commit
 tests/e2e/lab/setup.sh       # once: WordPress, Joomla 6 and Joomla 5.4 with YOOtheme Pro (commercial, so never in CI)
-tests/e2e/run.sh             # over HTTP and in the builder, on the three sites; BROWSER=firefox: another browser
-tests/e2e/faults.py wordpress       # the plugin broken in every way (also joomla, joomla54)
+tests/e2e/run.sh             # over HTTP and in the builder, on the three sites at once; BROWSER=firefox: another browser
+python3 tests/e2e/faults.py all     # the plugin broken in every way (or one site: wordpress, joomla, joomla54)
 VERSION=0.4.0 tests/e2e/upgrade.sh  # over the last release, then an update offered and installed by the CMS
 ```
 

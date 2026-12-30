@@ -3,15 +3,21 @@
 halfway does, and some of its functions throw. Every time: visitors get the page, at worst without the synced element; pages
 can be saved and keep the reference to it, so nothing is lost. All of it is undone again, also when the script stops.
 
-Usage: python3 tests/e2e/faults.py <wordpress|joomla|joomla54>
+Usage: python3 tests/e2e/faults.py <wordpress|joomla|joomla54|all>   (all: at the same time)
   Installs dist/'s zip of VERSION (default 0.0.0-dev) first.
 """
 
 import re
 import signal
+import subprocess
 import sys
 import time
 from pathlib import Path
+
+if sys.argv[1:2] == ["all"]:
+    sites = [subprocess.Popen([sys.executable, __file__, target, *sys.argv[2:]]) for target in ("wordpress", "joomla", "joomla54")]
+    signal.signal(signal.SIGTERM, lambda *_: [one.terminate() for one in sites])
+    sys.exit(max(abs(one.wait()) for one in sites))
 
 sys.path.insert(0, str(Path(__file__).parent))
 import site_under_test as site  # noqa: E402
@@ -23,8 +29,7 @@ from site_under_test import (  # noqa: E402
 def look(name, locked=False, shown=True, detached=True, logged=True, screen=True):
     """locked: the plugin could not start; shown: visitors see the synced element; detached: "Detach on save" still works;
     screen: the library screen works. It may say that it does not, rather than call a synced element unused."""
-    print(f"{site.passed} passed, {site.failed} failed; next: {name}", file=sys.stderr, flush=True)
-    time.sleep(3)  # OPcache looks at files again every 2 s
+    print(f"{TARGET}: {site.passed} passed, {site.failed} failed; next: {name}", file=sys.stderr, flush=True)
     mark = log_mark()
     if locked:
         shown = detached = False
@@ -105,8 +110,8 @@ FAULTS = (  # file, function, what changes
         (ADAPTER + "UsageIndexer.php", "posts", {"screen": False}),
     )),
 )
-signal.signal(signal.SIGTERM, lambda *_: sys.exit(1))  # so that a stopped run repairs the site too
 try:
+    site.look_at_files(every_request=True)
     look("healthy", logged=False)
     for file, function, changes in FAULTS:
         inject(file, function)
@@ -126,6 +131,7 @@ try:
     look("repaired", logged=False)
 finally:
     repair()
+    site.look_at_files(every_request=False)
     site.drop(PAGE, LOOSE, BLOCK)
 print(f"{TARGET} faults: {site.passed} passed, {site.failed} failed")
 sys.exit(1 if site.failed else 0)

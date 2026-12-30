@@ -4,10 +4,12 @@ import base64
 import json
 import os
 import re
+import secrets
+import signal
 import subprocess
 import sys
 import time
-from datetime import datetime, timezone
+from functools import cache
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
@@ -22,6 +24,7 @@ PLUGIN = "plugins/system/syncel" if JOOMLA else f"wp-content/plugins/{SLUG}"
 ENTRY = "src/Extension/Syncel.php"
 DATABASE = {"wordpress": "wordpress", "joomla": "joomla6", "joomla54": "joomla54"}[TARGET]
 passed = failed = 0
+signal.signal(signal.SIGTERM, lambda *_: sys.exit(1))  # so that a stopped run cleans up and repairs the site too
 
 
 def check(name, ok, detail=""):
@@ -33,24 +36,38 @@ def check(name, ok, detail=""):
         print(f"FAIL  {TARGET} {name}  -> {str(detail)[:400]}", flush=True)
 
 
-def run(*args, input=None):
-    done = subprocess.run([str(HERE / "lab/compose.sh"), *args], capture_output=True, text=True, input=input, stdin=None if input is not None else subprocess.DEVNULL)
+def command(*args, input=None):
+    done = subprocess.run(args, capture_output=True, text=True, input=input, stdin=None if input is not None else subprocess.DEVNULL)
     if done.returncode:
         raise RuntimeError(f"{args}: {done.stdout[-400:]} {done.stderr[-600:]}")
     return done.stdout
 
 
+def run(*args):
+    return command(str(HERE / "lab/compose.sh"), *args)
+
+
+@cache
+def container(service):
+    return run("ps", "-q", service).strip() or sys.exit(f"lab: {service} is not running (start it with tests/e2e/lab/setup.sh)")
+
+
+def inside(*args, service=TARGET, user="", input=None):
+    """Runs a command in a container of the lab; Docker itself needs half the time `compose exec` does, and there are a thousand of them."""
+    return command("docker", "exec", *(["-i"] if input is not None else []), "--user", user, container(service), *args, input=input)
+
+
 def shell(script, *args):
-    return run("exec", "-T", TARGET, "sh", "-c", script, "sh", *args)
+    return inside("sh", "-c", script, "sh", *args)
 
 
 def wp(*args):
-    return run("run", "--rm", "-T", "wp-cli", "wp", *args)
+    return inside("wp", *args, service="wp-cli")
 
 
 def database(statement):
     """Rows of one statement as lists of text; #__ is the site's prefix."""
-    out = run("exec", "-T", "db", "mariadb", "-uroot", "-plab-local", DATABASE, "-N", "--raw", input=statement.replace("#__", PREFIX))
+    out = inside("mariadb", "-uroot", "-plab-local", DATABASE, "-N", "--raw", service="db", input=statement.replace("#__", PREFIX))
     return [line.split("\t") for line in out.splitlines()]
 
 
@@ -129,7 +146,7 @@ def install():
     if JOOMLA:
         run("cp", str(package), f"{TARGET}:/var/www/html/tmp/syncel.zip")
         shell("chown www-data: tmp/syncel.zip")
-        run("exec", "-T", "-u", "www-data", TARGET, "php", "cli/joomla.php", "extension:install", "--path=tmp/syncel.zip", "-n")
+        inside("php", "cli/joomla.php", "extension:install", "--path=tmp/syncel.zip", "-n", user="www-data")
         database("UPDATE #__extensions SET enabled = 1 WHERE element = 'syncel' AND folder = 'system'")  # Joomla installs plugins switched off
     else:
         run("cp", str(package), "wordpress:/var/www/html/syncel.zip")
@@ -137,12 +154,29 @@ def install():
 
 
 def log_mark():
-    return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    """Writes a line of its own into the site's log."""
+    line = f"e2e-mark-{secrets.token_hex(8)}"
+    shell('echo "$1" >/proc/1/fd/2', line)
+    return line
 
 
-def php_log(since):
-    time.sleep(1)  # Docker collects the output with a delay
-    return subprocess.run([str(HERE / "lab/compose.sh"), "logs", "--no-log-prefix", "--since", since, TARGET], capture_output=True, text=True).stdout
+def php_log(start):
+    """What was logged since that line. Docker collects the output with a delay: a second line, written now, shows that nothing is missing."""
+    end = log_mark()
+    for _ in range(200):
+        done = subprocess.run(["docker", "logs", "--since", "10m", container(TARGET)], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, check=True)
+        if start in done.stdout and end in done.stdout:
+            return done.stdout.split(start, 1)[1].split(end, 1)[0]
+        time.sleep(0.05)
+    raise RuntimeError("the site's log does not show the lines written into it")
+
+
+def look_at_files(every_request):
+    """PHP looks at changed files every 2 s, and faults.py changes them all the time. Everything else runs with that default, as real sites do:
+    it counts in the load test and in an update."""
+    ini = "/usr/local/etc/php/conf.d/zz-e2e.ini"
+    shell(f"echo opcache.revalidate_freq=0 >{ini}" if every_request else f"rm -f {ini}")
+    shell("apache2ctl graceful 2>/dev/null")
 
 
 def repair():
@@ -162,7 +196,7 @@ def inject(file, function):
         $code = preg_replace("/(function {$function}\([^{;]*\{)/", "$1 throw new \\Error('injected fault');", file_get_contents($file), 1, $n);
         $n === 1 || exit(1);
         rename($file, "$file.fault"); file_put_contents($file, $code);"""
-    run("exec", "-T", TARGET, "php", "-r", code, f"{PLUGIN}/{file}", function)
+    inside("php", "-r", code, f"{PLUGIN}/{file}", function)
 
 
 def visitor():

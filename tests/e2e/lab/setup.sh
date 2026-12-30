@@ -25,7 +25,7 @@ wait_for() { # <url>
 }
 
 wordpress() {
-    wp() { ./compose.sh run --rm -T wp-cli wp "$@" 2>/dev/null; }
+    wp() { ./compose.sh exec -T wp-cli wp "$@" 2>/dev/null; }
     wait_for http://localhost:8940/wp-login.php
     wp core is-installed || wp core install --url=http://localhost:8940 --title="Synced Elements Lab" \
         --admin_user=admin --admin_password=yootheme-local-123 --admin_email=admin@example.test --skip-email
@@ -48,7 +48,7 @@ joomla() { # <service> <port> <database>
 }
 
 mkdir -p ../../../dist # or Docker creates it for the mount, owned by root
-./compose.sh up -d --build --wait db wordpress joomla joomla54 >/dev/null 2>&1
+./compose.sh up -d --build --wait db wordpress wp-cli joomla joomla54 >/dev/null 2>&1
 wordpress & wp_pid=$!
 joomla joomla 8941 joomla6 & j6_pid=$!
 joomla joomla54 8942 joomla54 & j54_pid=$!

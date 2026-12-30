@@ -51,6 +51,8 @@ services:
   wp-cli:
     image: wordpress:cli-php8.4@sha256:7da175c88b14338ff0ca9ae97171681b4c6254bec45a0c74fc8e939381835165
     profiles: [tools]
+    entrypoint: [sleep, infinity] # stays on for `compose.sh exec wp-cli wp …`: a new container per command takes a second
+    init: true # or it takes ten seconds to stop
     user: "33:33"
     depends_on: [wordpress]
     environment: *wp-env

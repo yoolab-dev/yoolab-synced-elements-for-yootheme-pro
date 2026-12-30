@@ -113,7 +113,7 @@ PHP
         row="$(wp --user=admin eval 'require_once ABSPATH . "wp-admin/includes/admin.php"; set_current_screen("plugins"); $file = "yoolab-synced-elements-for-yootheme-pro/yoolab-synced-elements-for-yootheme-pro.php"; wp_plugin_update_row($file, get_plugins()[$file]);')"
         check "$site shows the notice on the plugins screen" grep -qE 'There is a new version of Yoolab Synced Elements' <<<"$row"
         compose exec -T wordpress sh -c "echo changed >> release-test/$slug-wordpress-$later.zip"
-        compose run --rm -T wp-cli wp plugin update "$slug" >"$work/out.txt" 2>&1 || true
+        compose exec -T wp-cli wp plugin update "$slug" >"$work/out.txt" 2>&1 || true
         check "$site refuses a zip that does not match" has "$(cat "$work/out.txt")" 'does not match the checksum'
         check "$site keeps $version then" [ "$(installed "$site")" = "$version active" ]
         publish "$site"
