@@ -10,7 +10,7 @@ BROWSER="${BROWSER:-chrome}"
 PASS=yootheme-local-123
 HERE="$here"
 SITE="${base[$TARGET]}"
-CLI="${PLAYWRIGHT_CLI:-$HOME/.claude/node_modules/.bin/playwright-cli}"
+CLI="${PLAYWRIGHT_CLI:-playwright-cli}"
 ENVS=() # for wp: -e "NAME=value"
 fail=0
 

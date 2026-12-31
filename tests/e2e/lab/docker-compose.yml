@@ -1,6 +1,6 @@
 # Synced Elements' own e2e lab: WordPress, and a Joomla site for every line that Joomla still maintains (6 and 5.4), each with
 # YOOtheme Pro. Local only; every credential here is a throwaway. Start and install with ./setup.sh, remove with
-# `./compose.sh down -v`. Separate from page-builder/sandbox, so other sessions are not disturbed.
+# `./compose.sh down -v`. It has its own project name, volumes and ports, so it disturbs no other stack.
 #   WordPress http://localhost:8940 · Joomla 6 http://localhost:8941 · Joomla 5.4 http://localhost:8942
 #   On the newest PHP of the official images: WordPress http://localhost:8943 (8.6) · Joomla 6 http://localhost:8944 (8.5)
 #   (admin / yootheme-local-123)
