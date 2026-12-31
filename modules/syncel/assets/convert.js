@@ -36,7 +36,7 @@ function ask(defaultTitle) {
         let answer = { action: 'cancel' };
         const dialog = UIkit.modal.dialog(`
             <div class="uk-modal-body">
-                <h2 class="uk-modal-title">Save</h2>
+                <h2 id="syncel-convert-heading" class="uk-modal-title">Save</h2>
                 <p>Save a copy in the YOOtheme library, or turn it into a synced element: stored once, and every page that shows it changes when you edit it.</p>
                 <label class="uk-form-label" for="syncel-convert-title">Name of the synced element</label>
                 <input id="syncel-convert-title" class="uk-input" type="text" maxlength="200" value="${esc(defaultTitle)}">
@@ -46,8 +46,11 @@ function ask(defaultTitle) {
                 <button class="uk-button uk-button-default" type="button" data-syncel="library">Save in Library</button>
                 <button class="uk-button uk-button-primary" type="button" data-syncel="convert">Convert to synced element</button>
             </div>`, { stack: true });
+        const panel = dialog.$el.querySelector('.uk-modal-dialog');
         // Three buttons do not fit the default 600px dialog; 750px keeps them on one line.
-        dialog.$el.querySelector('.uk-modal-dialog')?.classList.add('uk-width-2xlarge');
+        panel?.classList.add('uk-width-2xlarge');
+        // UIkit gives the panel the role of a dialog and no name: a screen reader would say "dialog" and not which one.
+        panel?.setAttribute('aria-labelledby', 'syncel-convert-heading');
         dialog.$el.addEventListener('click', (e) => {
             const action = e.target.closest('[data-syncel]')?.dataset.syncel;
             if (!action) return;
