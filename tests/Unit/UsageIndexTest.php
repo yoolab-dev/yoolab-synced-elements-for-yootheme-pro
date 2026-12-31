@@ -60,3 +60,18 @@ it('finds blocks placed in builder templates and library entries', function () {
         9 => ['Library: Promo'],
     ])->and(UsageIndex::inStorage(null, null))->toBe([]);
 });
+
+// --- Found by the mutation run: the suite let these wrong answers through.
+
+it('collects the synced element with the number 1', function () {
+    expect(UsageIndex::collect((object) ['type' => 'layout', 'children' => [(object) ['type' => 'syncel_block', 'props' => ['block' => 1]]]]))->toBe([1]);
+});
+
+it('reads a template that is an object as well, and skips what is not a template', function () {
+    // YOOtheme's storage hands out arrays (json_decode with true); an object is what a caller with decoded JSON has.
+    $placed = ['type' => 'layout', 'children' => [['type' => 'syncel_block', 'props' => ['block' => 7]]]];
+    $templates = ['t1' => (object) ['name' => 'Single post', 'layout' => $placed], 't2' => ['layout' => $placed], 't3' => 'broken', 't4' => ['name' => 'No layout']];
+
+    expect(UsageIndex::inStorage($templates, null))->toBe([7 => ['Template: Single post', 'Template: Untitled']])
+        ->and(UsageIndex::inStorage('broken', 'broken'))->toBe([]);
+});

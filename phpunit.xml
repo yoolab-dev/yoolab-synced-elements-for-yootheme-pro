@@ -21,6 +21,7 @@
     <source>
         <include>
             <directory>modules/syncel/src</directory>
+            <file>modules/syncel-wordpress/src/Updates.php</file>
         </include>
     </source>
 </phpunit>

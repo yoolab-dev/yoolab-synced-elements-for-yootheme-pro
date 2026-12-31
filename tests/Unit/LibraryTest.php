@@ -58,3 +58,44 @@ it('marks the section it adds around an element', function () {
 
     expect($layout->children[0]->props->{SyncedElements\SectionUnwrap::MARK})->toBeTrue();
 });
+
+// --- Found by the mutation run: the suite let these wrong answers through.
+
+it('adds only the wrappers a node still needs', function (string $type, array $chain) {
+    $node = Library::toLayout(['type' => $type, 'name' => 'Entry']);
+    $types = [];
+    for (; $node !== null; $node = $node->children[0] ?? null) {
+        $types[] = $node->type;
+    }
+
+    expect($types)->toBe($chain);
+})->with([
+    'a layout' => ['layout', ['layout']],
+    'a section' => ['section', ['layout', 'section']],
+    'a row' => ['row', ['layout', 'section', 'row']],
+    'a column' => ['column', ['layout', 'section', 'row', 'column']],
+    'an element' => ['text', ['layout', 'section', 'row', 'column', 'text']],
+]);
+
+it('marks only a section it added itself', function () {
+    $own = Library::toLayout(['type' => 'section', 'props' => ['style' => 'muted']]);
+    $added = Library::toLayout(['type' => 'row']);
+
+    expect(get_object_vars($own->children[0]->props))->toBe(['style' => 'muted'])
+        ->and(get_object_vars($added->children[0]->props))->toBe([SyncedElements\SectionUnwrap::MARK => true])
+        ->and($added->children[0]->children[0])->not->toHaveProperty('props');
+});
+
+it('skips an entry it cannot read and goes on with the next', function () {
+    $entries = Library::entries([
+        'no-type' => ['name' => 'No type'],
+        'not-utf8' => ['type' => 'text', 'name' => "\xB1\x31"],
+        'blank' => ['type' => 'text', 'name' => "  \t "],
+        7 => ['type' => 'button', 'props' => ['name' => ' From props ']],
+    ]);
+
+    expect($entries)->toBe([
+        ['id' => '7', 'name' => 'From props', 'type' => 'button'],
+        ['id' => 'blank', 'name' => 'text', 'type' => 'text'],
+    ])->and(Library::toLayout(['type' => 'text', 'props' => ['content' => "\xB1\x31"]]))->toBeNull();
+});

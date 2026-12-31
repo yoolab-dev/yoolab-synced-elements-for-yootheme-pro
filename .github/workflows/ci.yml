@@ -76,3 +76,27 @@ jobs:
       # phpunit.xml lets a deprecation or a notice fail the run, on every PHP: here it is the newest PHP that speaks.
       - name: Unit tests (a deprecation or a notice fails them)
         run: composer test
+
+  # Do the unit tests notice when the core or the update notice is wrong? tests/mutation/README.md
+  # 30 minutes: GitHub's runner has four processes, where the machine the run was measured on has eight cores.
+  mutation:
+    name: Mutation tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # 2.41.0
+        with:
+          php-version: '8.4'
+          tools: composer:2.11.4
+          coverage: pcov
+
+      - name: Install (from the lockfile)
+        run: composer install --no-interaction --no-progress --prefer-dist
+
+      # With pcov in this PHP the script runs Pest here, without the container it uses on a machine that has none.
+      - name: Do the unit tests notice when the code is wrong?
+        run: tests/mutation/run.sh

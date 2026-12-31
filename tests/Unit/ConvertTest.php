@@ -68,3 +68,25 @@ it('cuts a long title by characters, not bytes', function () {
     expect(mb_strlen($title))->toBe(Convert::MAX_TITLE)
         ->and(mb_check_encoding($title, 'UTF-8'))->toBeTrue();
 });
+
+// --- Found by the mutation run: the suite let these wrong answers through.
+
+it('accepts a node of exactly the largest size and refuses one byte more', function () {
+    $node = static fn(int $bytes): array => ['type' => 'text', 'props' => ['content' => str_repeat('a', $bytes - strlen('{"type":"text","props":{"content":""}}'))]];
+
+    expect(strlen((string) json_encode($node(Convert::MAX_BYTES))))->toBe(Convert::MAX_BYTES)
+        ->and(Convert::MAX_BYTES)->toBe(1_000_000)
+        ->and(Convert::layout($node(Convert::MAX_BYTES)))->toBeObject()
+        ->and(Convert::layout($node(Convert::MAX_BYTES + 1)))->toBeNull();
+});
+
+it('refuses a node that is not valid text, without a fault', function () {
+    expect(Convert::layout(['type' => 'text', 'props' => ['content' => "\xB1\x31"]]))->toBeNull()
+        ->and(Convert::layout((object) ['type' => 'text', 'props' => NAN]))->toBeNull();
+});
+
+it('gives a title that is not valid text the default name', function () {
+    expect(Convert::title("Hero \xB1\x31"))->toBe(Convert::DEFAULT_TITLE)
+        ->and(Convert::DEFAULT_TITLE)->toBe('Synced element')
+        ->and(Convert::MAX_TITLE)->toBe(200);
+});

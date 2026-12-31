@@ -35,6 +35,10 @@
             "taskset -c 0-7 phpstan analyse --memory-limit=1G --configuration=phpstan.joomla5.neon"
         ],
         "test": "taskset -c 0-7 pest --testsuite=Unit",
+        "mutate": [
+            "Composer\\Config::disableProcessTimeout",
+            "taskset -c 0-7 tests/mutation/run.sh"
+        ],
         "check": [
             "@lint",
             "@analyse",

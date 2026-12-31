@@ -12,3 +12,7 @@ it('lists blocks by title with their id, after an empty choice', function () {
 it('offers only the empty choice when there are no blocks', function () {
     expect(Picker::options([]))->toBe(['Pick a synced element' => '']);
 });
+
+it('shows a title without the spaces around it', function () {
+    expect(Picker::options([['id' => 1, 'title' => "  Footer CTA\t"]]))->toBe(['Pick a synced element' => '', 'Footer CTA (#1)' => 1]);
+});
