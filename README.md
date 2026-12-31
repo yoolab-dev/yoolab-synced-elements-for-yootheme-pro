@@ -1,12 +1,13 @@
 # Yoolab Synced Elements for YOOtheme Pro
 
-**Status:** 0.4.0, for WordPress and Joomla.
+**Status:** 0.4.1, for WordPress and Joomla.
 
 | Works | Not yet |
 |---|---|
 | Synced Element builder element, Edit original, library screen in Appearance → Synced Elements (WordPress) or Components → Synced Elements (Joomla) ("Used in", new, import from the YOOtheme library, duplicate, trash), detach on save, cache purge, convert a section or element inside the builder | converting rows and columns (YOOtheme has no "Save in Library" icon there) · revisions link in the screen · WP-CLI command |
 
-Tested with YOOtheme Pro 5.0.60 on WordPress 7.2, Joomla 6.2.2 and Joomla 5.4.12.
+Tested with YOOtheme Pro 5.0.60 on WordPress 7.2, Joomla 6.2.2 and Joomla 5.4.12, each on PHP 8.4, and once more on the
+newest PHP: WordPress on PHP 8.6, Joomla 6 on PHP 8.5.
 
 Builder content stored **once** and placed on **many pages**. Edit it in one place and every page
 changes. Dynamic content inside it (page title, fields, a parent multiple-items source) resolves
@@ -49,7 +50,7 @@ npm ci                       # axe-core for the browser checks (package-lock.jso
 composer check               # Pint, PHPStan (level 10, PHP 8.4 syntax), Pest; a deprecation or a notice fails the
                              # unit tests, on every PHP
 composer mutate              # do the unit tests notice a wrong core? About 15 seconds, see below
-bin/build.sh all 0.4.0       # dist/: both zips, their update files and SBOMs, SHA256SUMS; attach all of it to every
+bin/build.sh all 0.4.1       # dist/: both zips, their update files and SBOMs, SHA256SUMS; attach all of it to every
                              # release; reproducible: same commit, same bytes
 pre-commit install           # gitleaks before every commit
 tests/e2e/lab/setup.sh       # once: WordPress, Joomla 6 and Joomla 5.4 with YOOtheme Pro (commercial, so never in CI),
@@ -57,7 +58,7 @@ tests/e2e/lab/setup.sh       # once: WordPress, Joomla 6 and Joomla 5.4 with YOO
 tests/e2e/run.sh             # over HTTP, in the builder, the keyboard and axe-core, on the five sites at once; PHP must
                              # report nothing about the plugin; BROWSER=firefox: another browser
 python3 tests/e2e/faults.py all     # the plugin broken in every way, on the five sites (or one: wordpress, joomla54…)
-VERSION=0.4.0 tests/e2e/upgrade.sh  # over the last release: refused one patch below each minimum, then installed, then
+VERSION=0.4.1 tests/e2e/upgrade.sh  # over the last release: refused one patch below each minimum, then installed, then
                                     # an update offered and installed by the CMS
 python3 tests/e2e/works.py wordpress address   # after "prepare": two pages with a synced element, for a load test
 ```
