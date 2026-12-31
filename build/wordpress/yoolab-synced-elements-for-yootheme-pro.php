@@ -9,7 +9,7 @@
  * License: MIT
  * License URI: https://opensource.org/license/mit
  * Text Domain: yoolab-synced-elements-for-yootheme-pro
- * Requires at least: 6.7
+ * Requires at least: 7.2
  * Requires PHP: 8.4
  * Update URI: https://github.com/yoolab-dev/yoolab-synced-elements-for-yootheme-pro
  */

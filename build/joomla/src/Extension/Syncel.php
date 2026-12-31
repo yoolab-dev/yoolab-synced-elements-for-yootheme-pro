@@ -32,6 +32,7 @@ final class Syncel extends CMSPlugin implements SubscriberInterface
     /** YOOtheme Pro version the plugin refused to run on (administrator requests only). */
     private ?string $refused = null;
 
+    /** @return array<string, string|array{0: string, 1: int}> */
     public static function getSubscribedEvents(): array
     {
         return [
@@ -121,7 +122,7 @@ final class Syncel extends CMSPlugin implements SubscriberInterface
     public function onContentChangeState(AfterChangeStateEvent $event): void
     {
         if ($event->getContext() === 'com_content.article') {
-            $this->changed(array_map('intval', array_values($event->getPks())));
+            $this->changed(array_map(Typed::int(...), array_values($event->getPks())));
         }
     }
 

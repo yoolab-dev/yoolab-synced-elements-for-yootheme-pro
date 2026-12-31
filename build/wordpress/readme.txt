@@ -1,7 +1,7 @@
 === Yoolab Synced Elements for YOOtheme Pro ===
 Contributors: adioskid
 Tags: yootheme, page builder, reusable blocks, synced, global
-Requires at least: 6.7
+Requires at least: 7.2
 Tested up to: 7.2
 Requires PHP: 8.4
 Stable tag: {{VERSION}}
@@ -66,6 +66,10 @@ Yes, from version 0.3.0, for Joomla 5.4 and 6. It is a separate package on GitHu
 == Changelog ==
 
 The full changelog is in CHANGELOG.md on GitHub: https://github.com/yoolab-dev/yoolab-synced-elements-for-yootheme-pro/blob/main/CHANGELOG.md
+
+= 0.4.1 =
+* Needs WordPress 7.2 or newer.
+* The dialog behind "Save in Library" in the builder has a name for screen readers.
 
 = 0.4.0 =
 * Needs PHP 8.4 and WordPress 6.7 or newer.

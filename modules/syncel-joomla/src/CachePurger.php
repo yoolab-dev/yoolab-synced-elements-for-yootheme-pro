@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace SyncedElements\Joomla;
 
 use Joomla\CMS\Application\CMSApplication;
-use Joomla\CMS\Cache\CacheControllerFactoryInterface;
 use Joomla\CMS\Factory;
 use Joomla\Event\Event;
 use SyncedElements\Dependents;
@@ -34,9 +33,8 @@ final class CachePurger
             return;
         }
 
-        $factory = Factory::getContainer()->get(CacheControllerFactoryInterface::class);
         foreach (self::GROUPS as $group) {
-            $factory->createCacheController('callback', ['defaultgroup' => $group])->clean($group);
+            Platform::cleanCache($group);
         }
 
         $app = Factory::getApplication();

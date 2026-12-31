@@ -226,3 +226,103 @@ it('keeps a real section block as a section', function () {
 
     expect($node->children[0]->type)->toBe('section');
 });
+
+// --- Found by the mutation run: the suite let these wrong answers through.
+
+it('counts only synced elements among the ancestors, however deep the page nests', function () {
+    $plain = array_map(static fn(string $type): object => (object) ['type' => $type], ['column', 'row', 'section', 'fragment', 'column', 'row', 'section', 'layout']);
+    $node = instance(7);
+    $log = [];
+    resolver([7 => LAYOUT], $log)->inject($node, ['path' => [...$plain, 'not a node', null]]);
+
+    expect($node->children)->toHaveCount(2)
+        ->and($node->props)->toBe(['block' => 7])
+        ->and($log)->toBe([]);
+});
+
+it('keeps the other props of an instance when it writes the error', function () {
+    $node = (object) ['type' => Resolver::TYPE, 'props' => ['block' => 5, 'class' => 'keep']];
+    resolver([])->inject($node, []);
+
+    expect($node->props)->toBe(['block' => 5, 'class' => 'keep', 'error' => Resolver::MISSING]);
+});
+
+it('leaves an instance without props alone and does not ask the store', function () {
+    $node = (object) ['type' => Resolver::TYPE];
+    $reads = [];
+    $log = [];
+    resolver([0 => LAYOUT], $log, $reads)->inject($node, ['path' => [(object) ['type' => Resolver::TYPE]]]);
+
+    expect($node->children)->toBe([])
+        ->and($node)->not->toHaveProperty('props')
+        ->and($reads)->toBe([])
+        ->and($log)->toBe([]);
+});
+
+it('drops the mark and the old error when the block to detach is missing', function () {
+    $node = marked(9, ['error' => Resolver::MISSING]);
+    resolver([])->detach($node, []);
+
+    expect($node->type)->toBe(Resolver::TYPE)
+        ->and($node->props)->toBe(['block' => 9, 'class' => 'keep']);
+});
+
+it('detaches a node as the builder sends it, with props as an object', function () {
+    $node = (object) ['type' => Resolver::TYPE, 'props' => (object) ['block' => 7, 'detach' => true, 'class' => 'keep', 'error' => 'missing']];
+    resolver([7 => TWO_SECTIONS])->detach($node, []);
+
+    $missing = (object) ['type' => Resolver::TYPE, 'props' => (object) ['block' => 9, 'detach' => true, 'class' => 'keep', 'error' => 'missing']];
+    resolver([])->detach($missing, []);
+
+    expect($node->type)->toBe('fragment')
+        ->and(get_object_vars($node->props))->toBe(['class' => 'keep'])
+        ->and($missing->type)->toBe(Resolver::TYPE)
+        ->and(get_object_vars($missing->props))->toBe(['block' => 9, 'class' => 'keep']);
+});
+
+it('detaches block 1, and never asks the store for an instance without a block', function () {
+    $reads = [];
+    $log = [];
+    $first = marked(1);
+    resolver([1 => TWO_SECTIONS], $log, $reads)->detach($first, []);
+
+    $none = marked(0);
+    $noReads = [];
+    resolver([0 => TWO_SECTIONS], $log, $noReads)->detach($none, []);
+
+    expect($first->type)->toBe('fragment')
+        ->and($reads)->toBe([1 => 1])
+        ->and($none->type)->toBe(Resolver::TYPE)
+        ->and($noReads)->toBe([])
+        ->and($none->props)->toBe(['block' => 0, 'class' => 'keep']);
+});
+
+it('detaches every shape a block can have into rows', function (string $json, array $shape) {
+    $node = marked(7);
+    resolver([7 => $json])->detach($node, []);
+    $types = static fn(array $nodes): array => array_map(static fn(object $n): string => $n->type, $nodes);
+
+    expect($node->type)->toBe('fragment')
+        ->and($types($node->children))->toBe($shape['rows'])
+        ->and($types($node->children[0]->children ?? []))->toBe($shape['first row holds']);
+})->with([
+    'a row' => ['{"type":"row","children":[{"type":"column","children":[]}]}', ['rows' => ['row'], 'first row holds' => ['column']]],
+    'a column' => ['{"type":"column","children":[{"type":"text"}]}', ['rows' => ['row'], 'first row holds' => ['column']]],
+    'a section' => ['{"type":"section","children":[{"type":"row","children":[{"type":"column"}]},{"type":"row"}]}', ['rows' => ['row', 'row'], 'first row holds' => ['column']]],
+    'a layout that holds a row and an element' => ['{"type":"layout","children":[{"type":"row","children":[{"type":"column"}]},{"type":"text"}]}', ['rows' => ['row', 'row'], 'first row holds' => ['column']]],
+    'an empty layout' => ['{"type":"layout","children":[]}', ['rows' => [], 'first row holds' => []]],
+]);
+
+it('unwraps only the one marked section that the plugin added', function (string $json, array $types) {
+    $node = instance(7);
+    resolver([7 => $json])->inject($node, ['path' => []]);
+
+    expect(array_map(static fn(object $n): string => $n->type, $node->children))->toBe($types);
+})->with([
+    'one section without the mark' => ['{"type":"layout","children":[{"type":"section","children":[{"type":"row","children":[{"type":"column","children":[{"type":"text"}]}]}]}]}', ['section']],
+    'two sections, the first marked' => ['{"type":"layout","children":[{"type":"section","props":{"syncel_wrap":true},"children":[{"type":"row","children":[{"type":"column","children":[{"type":"text"}]}]}]},{"type":"section"}]}', ['section', 'section']],
+    'a marked row, not a section' => ['{"type":"layout","children":[{"type":"row","props":{"syncel_wrap":true},"children":[{"type":"row","children":[{"type":"column","children":[{"type":"text"}]}]}]}]}', ['row']],
+    'a marked section with two rows' => ['{"type":"layout","children":[{"type":"section","props":{"syncel_wrap":true},"children":[{"type":"row","children":[{"type":"column"}]},{"type":"row"}]}]}', ['section']],
+    'a marked section whose row has two columns' => ['{"type":"layout","children":[{"type":"section","props":{"syncel_wrap":true},"children":[{"type":"row","children":[{"type":"column"},{"type":"column"}]}]}]}', ['section']],
+    'a marked section whose row holds no column' => ['{"type":"layout","children":[{"type":"section","props":{"syncel_wrap":true},"children":[{"type":"row","children":[{"type":"text"}]}]}]}', ['section']],
+]);

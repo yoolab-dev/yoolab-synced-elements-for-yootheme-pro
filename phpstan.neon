@@ -1,8 +1,10 @@
+includes:
+    - vendor/phpstan/phpstan-deprecation-rules/rules.neon
+
 parameters:
     level: 10
+    # Lowest supported PHP (the plugin headers say 8.4).
     phpVersion: 80400
-    dynamicConstantNames:
-        - JVERSION
     paths:
         - modules/syncel/src
         - modules/syncel/autoload.php
@@ -17,11 +19,26 @@ parameters:
         - build/joomla/autoload.php
         - build/joomla/services
         - build/joomla/src
+    # YOOtheme Pro is commercial and in no package: its signatures are written by hand.
     stubFiles:
         - stubs/yootheme.stub
-        - stubs/wordpress.stub
-        - stubs/joomla.stub
+    # The CMSs' real code, read and never run. WordPress: stubs generated from its code (Composer). Joomla: the
+    # newest line here, the oldest in phpstan.joomla5.neon; bin/joomla-source.sh fetches both.
     scanFiles:
-        - stubs/yootheme.stub
+        - vendor/php-stubs/wordpress-stubs/wordpress-stubs.php
         - stubs/wordpress.stub
         - stubs/joomla.stub
+        - stubs/yootheme.stub
+    scanDirectories:
+        - vendor/joomla-cms/6/libraries
+    # Set per site/request; their stub values are placeholders.
+    dynamicConstantNames:
+        - JVERSION
+    ignoreErrors:
+        # Joomla 5.4 and 6 tell why a save failed only through getError(); the way that replaces it (exceptions) is
+        # switched on by a method Joomla 7 removes as well. One call, in one place. Leaves with the first release tested
+        # on Joomla 7.
+        -
+            identifier: method.deprecated
+            message: '#^Call to deprecated method getError\(\) of class Joomla\\CMS\\MVC\\Model\\BaseModel#'
+            path: modules/syncel-joomla/src/Platform.php

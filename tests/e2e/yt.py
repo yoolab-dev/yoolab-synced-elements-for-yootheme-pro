@@ -13,7 +13,7 @@ STYLE = 0  # id of the YOOtheme template style on Joomla, set by the test
 
 
 class Session:
-    BASE = "http://localhost:8940"
+    BASE = ""  # the site's address, set by site_under_test.py
 
     def __init__(self, user: str, password: str = "yootheme-local-123") -> None:
         self.jar = http.cookiejar.CookieJar()
@@ -62,7 +62,6 @@ class Session:
 
 
 class JoomlaSession(Session):
-    BASE = "http://localhost:8941"
     ADMIN = "/administrator/index.php"
 
     def login(self, user, password):
@@ -93,10 +92,6 @@ class JoomlaSession(Session):
         data = {name: value for name, value in {**data, **fields}.items() if value is not None}
         key = "extension_id" if view == "plugin" else "id"
         return opened, self.request(f"{address}&layout=edit&{key}={record}", data)
-
-
-class Joomla54Session(JoomlaSession):
-    BASE = "http://localhost:8942"
 
 
 def form_token(html):

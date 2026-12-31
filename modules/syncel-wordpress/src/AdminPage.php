@@ -83,11 +83,11 @@ final class AdminPage
 
                 return;
             case 'duplicate':
-                $this->back($this->store->duplicate(absint($_POST['syncel_block'] ?? 0)) > 0 ? 'duplicated' : 'failed');
+                $this->back($this->store->duplicate(absint(Typed::string($_POST['syncel_block'] ?? ''))) > 0 ? 'duplicated' : 'failed');
 
                 return;
             case 'trash':
-                $post = $this->store->find(absint($_POST['syncel_block'] ?? 0));
+                $post = $this->store->find(absint(Typed::string($_POST['syncel_block'] ?? '')));
                 $ok = $post !== null && $post->post_type === BlockPostType::TYPE && current_user_can('delete_post', $post->ID) && wp_trash_post($post->ID) instanceof \WP_Post;
                 $this->back($ok ? 'trashed' : 'failed');
 
@@ -109,7 +109,7 @@ final class AdminPage
         echo '<div class="wrap"><h1>Synced Elements</h1>';
 
         // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- only picks which screen to show; the trash itself is a nonce-checked POST
-        $confirm = absint($_GET['syncel_trash'] ?? 0);
+        $confirm = absint(Typed::string($_GET['syncel_trash'] ?? ''));
         $block = $confirm > 0 ? $this->store->find($confirm) : null;
         if ($block !== null && $block->post_type === BlockPostType::TYPE && $block->post_status !== 'trash') {
             $this->renderTrash($block);
@@ -222,7 +222,7 @@ final class AdminPage
         if ($post->post_type === BlockPostType::TYPE) {
             return $this->store->editUrl($post->ID, $this->url());
         }
-        $link = get_permalink($post);
+        $link = get_permalink($post->ID);
 
         return $link !== false ? $link : null;
     }

@@ -1,0 +1,4 @@
+# Read by run.sh (bash). The code the unit tests cover: the core (no CMS calls) and the update notice.
+paths=modules/syncel/src,modules/syncel-wordpress/src/Updates.php
+# The lowest score a run may have, in percent. It only moves up: raise it when the score rises.
+min=94

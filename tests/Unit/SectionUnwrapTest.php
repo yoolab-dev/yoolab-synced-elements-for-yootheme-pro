@@ -48,3 +48,12 @@ it('leaves a block alone while it is edited in its own builder', function () {
     expect($section->type)->toBe('section')
         ->and($section->children[0]->children[0]->children[0]->type)->toBe('headline');
 });
+
+it('leaves nothing of the wrapper behind', function () {
+    $node = wrapper([SectionUnwrap::MARK => true], [section('A')]);
+    $node->name = 'Wrapper';
+    $node->source = (object) ['query' => 'posts'];
+    SectionUnwrap::apply($node);
+
+    expect(array_keys(get_object_vars($node)))->toBe(['type', 'props', 'attrs', 'children']);
+});

@@ -5,9 +5,6 @@ declare(strict_types=1);
 namespace SyncedElements\Joomla;
 
 use SyncedElements\Typed;
-use Joomla\CMS\Application\CMSApplication;
-use Joomla\CMS\Cache\CacheControllerFactoryInterface;
-use Joomla\CMS\Factory;
 use Joomla\Database\DatabaseInterface;
 use Joomla\Database\ParameterType;
 use Joomla\Registry\Registry;
@@ -44,12 +41,7 @@ final class BlockCategory
             return $this->id();
         }
 
-        $app = Factory::getApplication();
-        if (!$app instanceof CMSApplication) {
-            return 0;
-        }
-
-        $model = $app->bootComponent('com_categories')->getMVCFactory()->createModel('Category', 'Administrator', ['ignore_request' => true]);
+        $model = Platform::model('com_categories', 'Category');
         if ($model === null) {
             return 0;
         }
@@ -70,7 +62,7 @@ final class BlockCategory
         ]);
         $id = $saved ? Typed::int($model->getState('category.id')) : 0;
         if ($id === 0) {
-            error_log('event=syncel.category_failed level=ERROR reason=' . json_encode((string) $model->getError()));
+            error_log('event=syncel.category_failed level=ERROR reason=' . json_encode(Platform::error($model)));
 
             return 0;
         }
@@ -83,20 +75,20 @@ final class BlockCategory
     /** Access level of the category and of new blocks: "Special", or "Public" on a site that deleted it. */
     public function access(): int
     {
-        $db = self::db();
+        $db = Platform::db();
         $level = self::SPECIAL;
-        $query = $db->createQuery()->select('COUNT(*)')->from($db->quoteName('#__viewlevels'))
-            ->where($db->quoteName('id') . ' = :id')->bind(':id', $level, ParameterType::INTEGER);
+        $query = Platform::query($db)->select('COUNT(*)')->from(Platform::name($db, '#__viewlevels'))
+            ->where(Platform::name($db, 'id') . ' = :id')->bind(':id', $level, ParameterType::INTEGER);
 
         return Typed::int($db->setQuery($query)->loadResult()) > 0 ? self::SPECIAL : 1;
     }
 
     private function exists(int $id): bool
     {
-        $db = self::db();
-        $query = $db->createQuery()->select('COUNT(*)')->from($db->quoteName('#__categories'))
-            ->where($db->quoteName('id') . ' = :id')
-            ->where($db->quoteName('extension') . ' = ' . $db->quote('com_content'))
+        $db = Platform::db();
+        $query = Platform::query($db)->select('COUNT(*)')->from(Platform::name($db, '#__categories'))
+            ->where(Platform::name($db, 'id') . ' = :id')
+            ->where(Platform::name($db, 'extension') . ' = ' . $db->quote('com_content'))
             ->bind(':id', $id, ParameterType::INTEGER);
 
         return Typed::int($db->setQuery($query)->loadResult()) > 0;
@@ -105,38 +97,32 @@ final class BlockCategory
     /** Read from the table, not from PluginHelper: its cached copy may predate the category. */
     private function params(): Registry
     {
-        $db = self::db();
-        $query = $db->createQuery()->select($db->quoteName('params'))->from($db->quoteName('#__extensions'))->where(self::row($db));
+        $db = Platform::db();
+        $query = Platform::query($db)->select(Platform::name($db, 'params'))->from(Platform::name($db, '#__extensions'))->where(self::row($db));
 
         return new Registry($db->setQuery($query)->loadResult());
     }
 
     private function remember(int $id): void
     {
-        $db = self::db();
+        $db = Platform::db();
         $params = $this->params();
         $params->set(self::PARAM, $id);
         $json = $params->toString();
-        $db->setQuery($db->createQuery()->update($db->quoteName('#__extensions'))
-            ->set($db->quoteName('params') . ' = :params')->where(self::row($db))
+        $db->setQuery(Platform::query($db)->update(Platform::name($db, '#__extensions'))
+            ->set(Platform::name($db, 'params') . ' = :params')->where(self::row($db))
             ->bind(':params', $json))->execute();
 
-        Factory::getContainer()->get(CacheControllerFactoryInterface::class)
-            ->createCacheController('callback', ['defaultgroup' => 'com_plugins'])->clean('com_plugins');
+        Platform::cleanCache('com_plugins');
     }
 
     /** @return list<string> */
     private static function row(DatabaseInterface $db): array
     {
         return [
-            $db->quoteName('type') . ' = ' . $db->quote('plugin'),
-            $db->quoteName('folder') . ' = ' . $db->quote('system'),
-            $db->quoteName('element') . ' = ' . $db->quote('syncel'),
+            Platform::name($db, 'type') . ' = ' . $db->quote('plugin'),
+            Platform::name($db, 'folder') . ' = ' . $db->quote('system'),
+            Platform::name($db, 'element') . ' = ' . $db->quote('syncel'),
         ];
-    }
-
-    private static function db(): DatabaseInterface
-    {
-        return Factory::getContainer()->get(DatabaseInterface::class);
     }
 }

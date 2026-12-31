@@ -9,7 +9,9 @@
     "require-dev": {
         "laravel/pint": "1.33.0",
         "pestphp/pest": "5.5.0",
-        "phpstan/phpstan": "2.4.1"
+        "php-stubs/wordpress-stubs": "7.2.0",
+        "phpstan/phpstan": "2.4.1",
+        "phpstan/phpstan-deprecation-rules": "2.0.7"
     },
     "autoload": {
         "psr-4": {
@@ -25,10 +27,18 @@
         }
     },
     "scripts": {
-        "lint": "pint --test",
-        "fix": "pint",
-        "analyse": "phpstan analyse --memory-limit=1G",
-        "test": "pest --testsuite=Unit",
+        "lint": "taskset -c 0-7 pint --test",
+        "fix": "taskset -c 0-7 pint",
+        "analyse": [
+            "bin/joomla-source.sh",
+            "taskset -c 0-7 phpstan analyse --memory-limit=1G",
+            "taskset -c 0-7 phpstan analyse --memory-limit=1G --configuration=phpstan.joomla5.neon"
+        ],
+        "test": "taskset -c 0-7 pest --testsuite=Unit",
+        "mutate": [
+            "Composer\\Config::disableProcessTimeout",
+            "taskset -c 0-7 tests/mutation/run.sh"
+        ],
         "check": [
             "@lint",
             "@analyse",

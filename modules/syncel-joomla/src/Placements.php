@@ -5,8 +5,6 @@ declare(strict_types=1);
 namespace SyncedElements\Joomla;
 
 use SyncedElements\Typed;
-use Joomla\CMS\Factory;
-use Joomla\Database\DatabaseInterface;
 use SyncedElements\Resolver;
 use SyncedElements\UsageIndex;
 
@@ -56,18 +54,18 @@ final class Placements
         }
 
         $this->uses = [];
-        $db = Factory::getContainer()->get(DatabaseInterface::class);
+        $db = Platform::db();
         $like = ' LIKE ' . $db->quote('%"type":"' . Resolver::TYPE . '"%');
 
         foreach (['article' => ['#__content', 'fulltext', 'state'], 'module' => ['#__modules', 'content', 'published']] as $kind => [$table, $column, $state]) {
-            $query = $db->createQuery()
-                ->select([$db->quoteName('id'), $db->quoteName('title'), $db->quoteName($column) . ' AS ' . $db->quoteName('layout')])
-                ->from($db->quoteName($table))
-                ->where($db->quoteName($column) . $like)
-                ->where($db->quoteName($state) . ' <> ' . JoomlaBlockStore::TRASHED)
-                ->order($db->quoteName('title'));
+            $query = Platform::query($db)
+                ->select([Platform::name($db, 'id'), Platform::name($db, 'title'), Platform::name($db, $column) . ' AS ' . Platform::name($db, 'layout')])
+                ->from(Platform::name($db, $table))
+                ->where(Platform::name($db, $column) . $like)
+                ->where(Platform::name($db, $state) . ' <> ' . JoomlaBlockStore::TRASHED)
+                ->order(Platform::name($db, 'title'));
 
-            foreach ($db->setQuery($query)->loadObjectList() as $row) {
+            foreach (Platform::rows($db, $query) as $row) {
                 foreach (self::blocks($kind, Typed::string($row->layout)) as $block) {
                     $this->uses[$block][] = ['kind' => $kind, 'id' => Typed::int($row->id), 'title' => Typed::string($row->title)];
                 }

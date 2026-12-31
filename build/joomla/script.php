@@ -5,6 +5,7 @@ defined('_JEXEC') or exit;
 use Joomla\CMS\Factory;
 use Joomla\CMS\Installer\InstallerAdapter;
 use Joomla\CMS\Installer\InstallerScriptInterface;
+use Joomla\Database\DatabaseDriver;
 use Joomla\Database\DatabaseInterface;
 
 /**
@@ -67,19 +68,41 @@ return new class () implements InstallerScriptInterface {
             return true;
         }
 
+        // The plugin's own classes are not loaded here. Joomla's container declares no type for what it hands out.
         $db = Factory::getContainer()->get(DatabaseInterface::class);
-        $found = $db->setQuery($db->createQuery()->select('MIN(' . $db->quoteName('id') . ')')->from($db->quoteName('#__categories'))
-            ->where($db->quoteName('extension') . ' = ' . $db->quote('com_content'))
-            ->where($db->quoteName('note') . ' = ' . $db->quote('Yoolab Synced Elements for YOOtheme Pro')))->loadResult();
+        if (!$db instanceof DatabaseInterface) {
+            return true;
+        }
+
+        $found = $db->setQuery($this->query($db)->select('MIN(' . $this->name($db, 'id') . ')')->from($this->name($db, '#__categories'))
+            ->where($this->name($db, 'extension') . ' = ' . $db->quote('com_content'))
+            ->where($this->name($db, 'note') . ' = ' . $db->quote('Yoolab Synced Elements for YOOtheme Pro')))->loadResult();
         $category = is_numeric($found) ? (int) $found : 0;
         if ($category > 0) {
-            $db->setQuery($db->createQuery()->update($db->quoteName('#__extensions'))
-                ->set($db->quoteName('params') . ' = ' . $db->quote('{"category":' . $category . '}'))
-                ->where($db->quoteName('type') . ' = ' . $db->quote('plugin'))
-                ->where($db->quoteName('folder') . ' = ' . $db->quote('system'))
-                ->where($db->quoteName('element') . ' = ' . $db->quote('syncel')))->execute();
+            $db->setQuery($this->query($db)->update($this->name($db, '#__extensions'))
+                ->set($this->name($db, 'params') . ' = ' . $db->quote('{"category":' . $category . '}'))
+                ->where($this->name($db, 'type') . ' = ' . $db->quote('plugin'))
+                ->where($this->name($db, 'folder') . ' = ' . $db->quote('system'))
+                ->where($this->name($db, 'element') . ' = ' . $db->quote('syncel')))->execute();
         }
 
         return true;
+    }
+
+    /** A new query. Joomla 5.4's DatabaseInterface has no createQuery(), only its drivers have it; Joomla 6 declares it. */
+    private function query(DatabaseInterface $db): \Joomla\Database\QueryInterface
+    {
+        return $db instanceof DatabaseDriver ? $db->createQuery() : $db->getQuery(true);
+    }
+
+    /** quoteName() declares "array|string" whatever it is given; one name gives one string. */
+    private function name(DatabaseInterface $db, string $name): string
+    {
+        $quoted = $db->quoteName($name);
+        if (!is_string($quoted)) {
+            throw new \UnexpectedValueException('quoteName() gave no string for ' . $name);
+        }
+
+        return $quoted;
     }
 };
