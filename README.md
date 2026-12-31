@@ -22,7 +22,7 @@ against the page it is placed on.
 
 - YOOtheme Pro **5.0.60** or later (5.0.x). Older versions let anyone run code on the server
   (CVE-2026-154967), so the plugin stays off there: synced elements are hidden, nothing is deleted.
-- WordPress 6.7+, or Joomla 5.4.12+ / 6.2.2+.
+- WordPress 7.2+, or Joomla 5.4.12+ / 6.2.2+.
 - PHP 8.4+.
 
 ## Install and update
