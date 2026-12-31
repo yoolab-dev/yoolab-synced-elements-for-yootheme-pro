@@ -31,8 +31,19 @@ if [[ "${BROWSER:-chrome}" == chrome ]]; then
     echo "##### $target: over HTTP"
     python3 "$here/$cms.py" "$target" || { status=1; echo "FAIL $target: over HTTP"; }
 fi
-echo "##### $target: builder"
-TARGET="$target" "$here/builder.sh" || { status=1; echo "FAIL $target: builder"; }
+browser_suite() { # <name> <script>: a void run (status 75, see suite.sh) proves nothing and is repeated; no other failure is
+    local try code out
+    echo "##### $target: $1"
+    for try in 1 2 3; do
+        code=0
+        out="$(TARGET="$target" "$here/$2" 2>&1)" || code=$?
+        [[ $code == 75 ]] || break
+        echo "  void run $try of 3: ${out//$'\n'/$'\n'  void run $try of 3: }"
+    done
+    [[ $code == 75 ]] && echo "FAIL $target: $1, void three times: too many containers start and stop on this machine" || echo "$out"
+    [[ $code == 0 ]] || { status=1; echo "FAIL $target: $1"; }
+}
+browser_suite builder builder.sh
 silent "$target" "in the suites" "$since"
 [[ "$failed" == 0 ]] && echo "PASS $target: PHP reported nothing about the plugin" || status=1
 exit "$status"

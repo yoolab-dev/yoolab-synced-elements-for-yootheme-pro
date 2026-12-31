@@ -88,4 +88,9 @@ check "B6 a copy" "$(stored "$PAGE")" '"fragment"'
 lacks "B6 no reference" "$(stored "$PAGE")" '"syncel_block"'
 check "B6 visitors see it" "$(seen "$PAGE")" "other$RUN"
 
+lost="$(dropped "$S")"
+if [[ "${lost%% *}" != 0 ]]; then
+    echo "VOID $TARGET builder: Chrome dropped ${lost%% *} requests when a network address changed, the first ${lost#* }"
+    exit 75
+fi
 exit "$fail"
