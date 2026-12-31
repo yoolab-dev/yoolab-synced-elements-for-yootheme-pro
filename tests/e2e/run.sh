@@ -7,7 +7,7 @@
 # Usage: tests/e2e/run.sh [wordpress|joomla|joomla54|wordpress-php86|joomla-php85|all]
 #   (default: all, at the same time; the output comes site by site)
 #   BROWSER, PLAYWRIGHT_CLI: another browser, see suite.sh. What runs over HTTP needs no browser: it runs with Chrome only.
-#   faults.py and upgrade.sh run on their own.
+#   faults.py and upgrade.sh run on their own. axe-core comes with `npm ci`.
 set -euo pipefail
 target="${1:-all}"
 [[ "$target" =~ ^(wordpress|joomla|joomla54|wordpress-php86|joomla-php85|all)$ ]] || { echo "e2e: unknown target '$target'" >&2; exit 2; }
@@ -44,6 +44,7 @@ browser_suite() { # <name> <script>: a void run (status 75, see suite.sh) proves
     [[ $code == 0 ]] || { status=1; echo "FAIL $target: $1"; }
 }
 browser_suite builder builder.sh
+browser_suite "the same content, direct and synced (keyboard, axe-core)" a11y.sh
 silent "$target" "in the suites" "$since"
 [[ "$failed" == 0 ]] && echo "PASS $target: PHP reported nothing about the plugin" || status=1
 exit "$status"
