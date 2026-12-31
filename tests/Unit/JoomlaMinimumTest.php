@@ -66,6 +66,7 @@ it('refuses an update like an installation, and never stands in the way of an un
 
 it('is offered by the update file on the maintained lines, and on no other', function () {
     preg_match('/<targetplatform name="joomla" version="([^"]+)"/', (string) file_get_contents(dirname(__DIR__, 2) . '/bin/build.sh'), $feed);
+    expect($feed[1] ?? null)->toBe('(5\.4|6\.[2-9])\.'); // one form in every Yoolab plugin
     // Joomla's own test: the pattern must match the start of the site's version (Updater\Adapter\ExtensionAdapter).
     $offered = static fn(string $joomla): bool => preg_match('/^' . $feed[1] . '/', $joomla) === 1;
 
@@ -73,7 +74,8 @@ it('is offered by the update file on the maintained lines, and on no other', fun
         expect($offered($joomla))->toBeTrue("offered on {$joomla}");
     }
     // 7.0.0: the installer lets a new line in, the update file waits until a release was tested there.
-    foreach (['4.4.14', '5.3.9', '7.0.0', '16.2.0'] as $joomla) {
+    // 6.0 and 6.1 are lines Joomla no longer maintains; "5.40" and "6.20" would be other lines than 5.4 and 6.2.
+    foreach (['4.4.14', '5.3.9', '5.40.0', '6.0.4', '6.1.4', '6.20.0', '7.0.0', '16.2.0'] as $joomla) {
         expect($offered($joomla))->toBeFalse("not offered on {$joomla}");
     }
 });

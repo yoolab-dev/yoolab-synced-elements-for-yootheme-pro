@@ -153,6 +153,8 @@ sbom() {
 # the only guard for a zip installed by hand.
 # The last security release (bin/last-security-release.xml, if there was one) stays listed after this one: Joomla then marks
 # the update as a security fix for sites that skipped it, and still offers it to a site whose PHP is too old for this one.
+# <targetplatform> is a pattern for the start of the site's version: it names the lines Joomla still maintains, 5.4 and 6
+# from 6.2 on, and no other. The exact patch of each line is the installer's check (build/joomla/script.php).
 update_xml() {
     local zip="$slug-joomla-$version.zip"
     local sha
@@ -173,7 +175,7 @@ update_xml() {
             <downloadurl type="full" format="zip">$repo/releases/download/v$version/$zip</downloadurl>
         </downloads>
         <sha512>$sha</sha512>
-        <targetplatform name="joomla" version="(5\.4|6\.\d)"/>
+        <targetplatform name="joomla" version="(5\.4|6\.[2-9])\."/>
         <php_minimum>$(header 'Requires PHP')</php_minimum>
         <security>$severity</security>
     </update>
