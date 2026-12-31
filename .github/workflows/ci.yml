@@ -46,3 +46,27 @@ jobs:
       - name: Shell scripts
         if: ${{ !env.ACT }}
         run: shellcheck bin/build.sh tests/e2e/*.sh tests/e2e/lab/*.sh
+
+  # The lowest PHP is the job above. Here a deprecation or a notice fails the run, so that it is found before the next PHP
+  # comes out; `composer test` alone only shows it.
+  newest-php:
+    name: Unit tests on the newest PHP
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # 2.41.0
+        with:
+          php-version: '8.6'
+          tools: composer:2.11.4
+          coverage: none
+
+      - name: Install (from the lockfile)
+        run: composer install --no-interaction --no-progress --prefer-dist
+
+      # phpunit.xml lets a deprecation or a notice fail the run, on every PHP: here it is the newest PHP that speaks.
+      - name: Unit tests (a deprecation or a notice fails them)
+        run: composer test
