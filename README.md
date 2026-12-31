@@ -2,6 +2,8 @@
 
 **Status:** 0.4.1, for WordPress and Joomla.
 
+**Website:** [yoolab.dev/plugins/synced-elements](https://yoolab.dev/plugins/synced-elements/) · **Guide:** [yoolab.dev/docs/synced-elements](https://yoolab.dev/docs/synced-elements/)
+
 | Works | Not yet |
 |---|---|
 | Synced Element builder element, Edit original, library screen in Appearance → Synced Elements (WordPress) or Components → Synced Elements (Joomla) ("Used in", new, import from the YOOtheme library, duplicate, trash), detach on save, cache purge, convert a section or element inside the builder | converting rows and columns (YOOtheme has no "Save in Library" icon there) · revisions link in the screen · WP-CLI command |
