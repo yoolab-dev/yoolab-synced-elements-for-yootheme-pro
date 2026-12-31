@@ -8,10 +8,14 @@ updates:
     directory: /
     schedule:
       interval: weekly
-  # Images of the local test labs (pinned by digest), all in one PR.
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+  # Images of the local test lab and of the mutation run (pinned by digest), all in one PR per kind of file.
+  # A tag keeps its ending, so each site stays on its PHP (-php8.4-apache, -php8.6-apache): a newer PHP is a change by hand.
   - package-ecosystem: docker-compose
-    directories:
-      - /tests/e2e/lab
+    directory: /tests/e2e/lab
     schedule:
       interval: weekly
     groups:
@@ -19,7 +23,23 @@ updates:
         patterns:
           - '*'
     ignore:
-      # One lab stays on Joomla 5.4 on purpose.
+      # A newer Joomla line comes with a release that supports it, not with an image.
+      - dependency-name: joomla
+        update-types:
+          - version-update:semver-major
+  # Dockerfile.joomla54 of the lab and the image of the mutation run.
+  - package-ecosystem: docker
+    directories:
+      - /tests/e2e/lab
+      - /tests/mutation
+    schedule:
+      interval: weekly
+    groups:
+      lab-images:
+        patterns:
+          - '*'
+    ignore:
+      # One site stays on Joomla 5.4 on purpose: its patches come, Joomla 6 does not replace it.
       - dependency-name: joomla
         update-types:
           - version-update:semver-major
