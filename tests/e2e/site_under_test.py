@@ -154,6 +154,14 @@ def install():
         wp("plugin", "install", "/var/www/html/syncel.zip", "--force", "--activate", "--skip-plugins")  # also over a copy that ends every request
 
 
+def installed():
+    """Is the plugin on the site and switched on: on Joomla its row, on WordPress its files and the list of active plugins."""
+    if JOOMLA:
+        return bool(database("SELECT extension_id FROM #__extensions WHERE element = 'syncel' AND folder = 'system' AND enabled = 1"))
+    active = database("SELECT option_value FROM #__options WHERE option_name = 'active_plugins'")
+    return shell(f"test -d {PLUGIN} && echo yes || true").strip() == "yes" and bool(active) and f"{SLUG}/" in active[0][0]
+
+
 def log_mark():
     """Writes a line of its own into the site's log."""
     line = f"e2e-mark-{secrets.token_hex(8)}"

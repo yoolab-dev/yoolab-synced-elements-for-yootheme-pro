@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
-"""Does the installed plugin do its work? For upgrade.sh, which installs it and compares versions.
+"""Does the installed plugin do its work? For upgrade.sh, which installs it and compares versions, and for a load test.
 
-Usage: python3 tests/e2e/works.py <wordpress|joomla|joomla54> <prepare|on|off|kept>
+Usage: python3 tests/e2e/works.py <a site of the lab> <prepare|on|off|kept|address>
   prepare: a synced element and two pages with it, once · on: both pages show it, and what the builder saves in it
   off: the pages go on without it · kept: prints what an update must not change (the synced elements, the pages, the settings)
+  address: the two pages for a load test, one address per line
 """
 
 import json
@@ -12,7 +13,7 @@ import time
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
-from site_under_test import JOOMLA, Session, address, database, instance, layout, new_block, new_page, save, text, visitor, wp  # noqa: E402
+from site_under_test import JOOMLA, PORT, TARGET, Session, address, database, installed, instance, layout, new_block, new_page, save, text, visitor  # noqa: E402
 
 BLOCK, PAGES = "E2E upgrade block", ("E2E upgrade one", "E2E upgrade two")
 table, key = ("#__content", "id, title") if JOOMLA else ("#__posts", "ID, post_title")
@@ -25,6 +26,18 @@ def ids(name):
 
 
 mode = sys.argv[2]
+# A load test compares the pages with the plugin off and on. Without the plugin nothing can store a synced element:
+# "prepare" ended in a Python traceback, and a load test on pages without one would compare a page with itself.
+if mode in ("prepare", "address") and not installed():
+    print(f"works: the plugin is not installed on {TARGET} (or is switched off), run tests/e2e/run.sh {TARGET} first", file=sys.stderr)
+    sys.exit(2)
+if mode == "address":
+    pages = [ids(page) for page in PAGES]
+    if not all(pages):
+        print(f"works: no pages on {TARGET} yet, run tests/e2e/works.py {TARGET} prepare first", file=sys.stderr)
+        sys.exit(2)
+    print("\n".join(f"http://localhost:{PORT}{address(found[0])}" for found in pages))
+    sys.exit(0)
 if mode == "prepare":
     if not ids(BLOCK):
         admin = Session("admin")
