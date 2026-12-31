@@ -17,12 +17,13 @@ import yt  # noqa: E402
 
 HERE = Path(__file__).parent
 TARGET = sys.argv[1]
-JOOMLA = TARGET != "wordpress"
+JOOMLA = not TARGET.startswith("wordpress")  # as in lib.sh: a name that starts with "wordpress" is a WordPress site
 VERSION = os.environ.get("VERSION", "0.0.0-dev")
 SLUG = "yoolab-synced-elements-for-yootheme-pro"
 PLUGIN = "plugins/system/syncel" if JOOMLA else f"wp-content/plugins/{SLUG}"
 ENTRY = "src/Extension/Syncel.php"
-DATABASE = {"wordpress": "wordpress", "joomla": "joomla6", "joomla54": "joomla54"}[TARGET]
+SITES = {"wordpress": ("wordpress", 8940), "joomla": ("joomla6", 8941), "joomla54": ("joomla54", 8942), "wordpress-php86": ("wordpress86", 8943), "joomla-php85": ("joomla85", 8944)}
+DATABASE, PORT = SITES.get(TARGET) or sys.exit(f"unknown site {TARGET}: one of {', '.join(SITES)}")
 passed = failed = 0
 signal.signal(signal.SIGTERM, lambda *_: sys.exit(1))  # so that a stopped run cleans up and repairs the site too
 
@@ -62,7 +63,7 @@ def shell(script, *args):
 
 
 def wp(*args):
-    return inside("wp", *args, service="wp-cli")
+    return inside("wp", *args, service="wp-cli" + TARGET.removeprefix("wordpress"))  # each WordPress site has its own wp-cli
 
 
 def database(statement):
@@ -92,9 +93,9 @@ def stored(content):
     return "<!-- " + json.dumps(content, separators=(",", ":")) + " -->"
 
 
-def new_page(title, *elements):
-    """A published page (Joomla: article) with a builder layout; its id."""
-    content = stored(layout(*elements))
+def new_page(title, *elements, whole=None):
+    """A published page (Joomla: article) with a builder layout, of these elements in one section or a whole layout; its id."""
+    content = stored(whole or layout(*elements))
     if not JOOMLA:
         return int(wp("post", "create", "--post_type=page", "--post_status=publish", f"--post_title={title}", f"--post_content={content}", "--porcelain"))
     alias = re.sub(r"[^a-z0-9]+", "-", title.lower()) + str(time.time_ns())
@@ -149,7 +150,7 @@ def install():
         inside("php", "cli/joomla.php", "extension:install", "--path=tmp/syncel.zip", "-n", user="www-data")
         database("UPDATE #__extensions SET enabled = 1 WHERE element = 'syncel' AND folder = 'system'")  # Joomla installs plugins switched off
     else:
-        run("cp", str(package), "wordpress:/var/www/html/syncel.zip")
+        run("cp", str(package), f"{TARGET}:/var/www/html/syncel.zip")
         wp("plugin", "install", "/var/www/html/syncel.zip", "--force", "--activate", "--skip-plugins")  # also over a copy that ends every request
 
 
@@ -206,7 +207,7 @@ def visitor():
     return session
 
 
-Session = {"wordpress": yt.Session, "joomla": yt.JoomlaSession, "joomla54": yt.Joomla54Session}[TARGET]
+Session = type("Session", (yt.JoomlaSession if JOOMLA else yt.Session,), {"BASE": f"http://localhost:{PORT}"})
 PREFIX = shell("php -r 'include \"configuration.php\"; echo (new JConfig)->dbprefix;'").strip() if JOOMLA else "wp_"
 if JOOMLA:
     yt.STYLE = int(database("SELECT id FROM #__template_styles WHERE template = 'yootheme' AND client_id = 0 ORDER BY home DESC, id LIMIT 1")[0][0])
