@@ -59,7 +59,7 @@ final class AdminScreen
             throw new \RuntimeException(Text::_('JERROR_ALERTNOAUTHOR'), 403);
         }
         // Language files ship in the plugin's own folder; a site override still wins.
-        $app->getLanguage()->load('plg_system_syncel', dirname(__DIR__, 3));
+        $app->getLanguage()?->load('plg_system_syncel', dirname(__DIR__, 3));
 
         if (strtoupper($app->getInput()->getMethod()) === 'POST') {
             if (!Session::checkToken()) {

@@ -23,7 +23,7 @@ spl_autoload_register(static function (string $class): void {
     $classes = [
         'SyncedElements\\' => ['BlockStore', 'Convert', 'Dependents', 'Guard', 'LayoutJson', 'Library', 'Node', 'Picker', 'Resolver', 'SectionUnwrap', 'ThemeVersion', 'Typed', 'UsageIndex'],
         ...($joomla
-            ? ['SyncedElements\\Joomla\\' => ['AdminScreen', 'BlockCategory', 'CachePurger', 'Http\\ConvertController', 'JoomlaBlockStore', 'Listener\\ConvertListener', 'Placements']]
+            ? ['SyncedElements\\Joomla\\' => ['AdminScreen', 'BlockCategory', 'CachePurger', 'Http\\ConvertController', 'JoomlaBlockStore', 'Listener\\ConvertListener', 'Placements', 'Platform']]
             : ['SyncedElements\\WordPress\\' => ['AdminPage', 'BlockPostType', 'CachePurger', 'Http\\ConvertController', 'Listener\\ConvertListener', 'UsageIndexer', 'WpBlockStore']]),
     ];
     foreach ($classes as $namespace => $names) {

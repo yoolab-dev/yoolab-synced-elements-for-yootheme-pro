@@ -31,7 +31,7 @@ final class UsageIndexer
 
     public static function index(int $postId, \WP_Post $post): void
     {
-        if ($post->post_type === 'revision' || wp_is_post_autosave($postId) !== false) {
+        if ($postId < 1 || $post->post_type === 'revision' || wp_is_post_autosave($postId) !== false) {
             return;
         }
 
@@ -61,7 +61,8 @@ final class UsageIndexer
         // Ids only; trashed and revision rows are skipped (revisions are not placements).
         // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- one-off backfill, no API searches post_content
         $ids = $wpdb->get_col($wpdb->prepare(
-            "SELECT ID FROM {$wpdb->posts} WHERE post_content LIKE %s AND post_type <> 'revision' AND post_status <> 'trash'",
+            "SELECT ID FROM %i WHERE post_content LIKE %s AND post_type <> 'revision' AND post_status <> 'trash'",
+            $wpdb->posts,
             $like,
         ));
 
@@ -82,7 +83,7 @@ final class UsageIndexer
     /** @return list<\WP_Post> posts (any type, not trashed) that place the block */
     public static function posts(int $blockId): array
     {
-        return get_posts([
+        return array_values(get_posts([
             // Not 'any': it skips types excluded from search, such as blocks inside other blocks
             // or Bridged Forms definitions.
             'post_type' => array_values(array_diff(get_post_types(), ['revision', 'nav_menu_item', 'attachment'])),
@@ -92,6 +93,6 @@ final class UsageIndexer
             'meta_value' => (string) $blockId, // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_value -- same
             'no_found_rows' => true,
             'update_post_term_cache' => false,
-        ]);
+        ]));
     }
 }

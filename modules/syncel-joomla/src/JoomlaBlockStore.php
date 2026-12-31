@@ -12,7 +12,6 @@ use Joomla\CMS\Uri\Uri;
 use Joomla\CMS\User\User;
 use Joomla\Component\Content\Administrator\Model\ArticleModel;
 use Joomla\Component\Content\Site\Helper\RouteHelper;
-use Joomla\Database\DatabaseInterface;
 use Joomla\Database\ParameterType;
 use Joomla\Registry\Registry;
 use SyncedElements\BlockStore;
@@ -134,15 +133,15 @@ final class JoomlaBlockStore implements BlockStore
             return [];
         }
 
-        $db = Factory::getContainer()->get(DatabaseInterface::class);
-        $query = $db->createQuery()
+        $db = Platform::db();
+        $query = Platform::query($db)
             ->select($db->quoteName(['id', 'title', 'state', 'catid', 'created_by', 'modified', 'introtext', 'fulltext']))
-            ->from($db->quoteName('#__content'))
-            ->where($db->quoteName('catid') . ' = :catid')
-            ->order($db->quoteName('title'))
+            ->from(Platform::name($db, '#__content'))
+            ->where(Platform::name($db, 'catid') . ' = :catid')
+            ->order(Platform::name($db, 'title'))
             ->bind(':catid', $category, ParameterType::INTEGER);
         if ($id !== null) {
-            $query->where($db->quoteName('id') . ' = :id')->bind(':id', $id, ParameterType::INTEGER);
+            $query->where(Platform::name($db, 'id') . ' = :id')->bind(':id', $id, ParameterType::INTEGER);
         }
 
         return array_map(static fn(\stdClass $r): array => [
@@ -154,7 +153,7 @@ final class JoomlaBlockStore implements BlockStore
             'modified' => Typed::string($r->modified),
             'introtext' => Typed::string($r->introtext),
             'content' => Typed::string($r->fulltext),
-        ], $db->setQuery($query)->loadObjectList());
+        ], Platform::rows($db, $query));
     }
 
     private function insert(string $title, string $introtext, string $fulltext): int
@@ -184,7 +183,7 @@ final class JoomlaBlockStore implements BlockStore
         ]);
         $id = $saved ? Typed::int($model->getState('article.id')) : 0;
         if ($id === 0) {
-            error_log('event=syncel.block_create_failed level=ERROR reason=' . json_encode((string) $model->getError()));
+            error_log('event=syncel.block_create_failed level=ERROR reason=' . json_encode(Platform::error($model)));
         }
 
         return $id;
@@ -201,10 +200,7 @@ final class JoomlaBlockStore implements BlockStore
 
     private static function model(): ?ArticleModel
     {
-        $app = Factory::getApplication();
-        $model = $app instanceof CMSApplication
-            ? $app->bootComponent('com_content')->getMVCFactory()->createModel('Article', 'Administrator', ['ignore_request' => true])
-            : null;
+        $model = Platform::model('com_content', 'Article');
 
         return $model instanceof ArticleModel ? $model : null;
     }
@@ -232,11 +228,11 @@ final class JoomlaBlockStore implements BlockStore
     /** The default site style first, like YOOtheme's own article button. */
     private static function style(): ?int
     {
-        $db = Factory::getContainer()->get(DatabaseInterface::class);
-        $query = $db->createQuery()->select($db->quoteName(['id', 'params']))->from($db->quoteName('#__template_styles'))
-            ->where($db->quoteName('client_id') . ' = 0')->order($db->quoteName('home') . ' DESC');
+        $db = Platform::db();
+        $query = Platform::query($db)->select($db->quoteName(['id', 'params']))->from(Platform::name($db, '#__template_styles'))
+            ->where(Platform::name($db, 'client_id') . ' = 0')->order(Platform::name($db, 'home') . ' DESC');
 
-        foreach ($db->setQuery($query)->loadObjectList() as $style) {
+        foreach (Platform::rows($db, $query) as $style) {
             if ((new Registry($style->params))->get('yootheme')) {
                 return Typed::int($style->id);
             }

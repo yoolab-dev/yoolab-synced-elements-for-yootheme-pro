@@ -36,7 +36,7 @@ final class WpBlockStore implements BlockStore
             'update_post_term_cache' => false,
         ]);
 
-        return array_map(static fn(\WP_Post $post): array => ['id' => $post->ID, 'title' => $post->post_title], $posts);
+        return array_values(array_map(static fn(\WP_Post $post): array => ['id' => $post->ID, 'title' => $post->post_title], $posts));
     }
 
     public function editUrl(int $id, string $return = ''): ?string
@@ -49,7 +49,7 @@ final class WpBlockStore implements BlockStore
             return null;
         }
 
-        $site = get_permalink($post);
+        $site = get_permalink($post->ID);
         if ($site === false) {
             return null;
         }
@@ -109,7 +109,7 @@ final class WpBlockStore implements BlockStore
     /** @return list<\WP_Post> every block that is not trashed, by title */
     public function posts(): array
     {
-        return get_posts([
+        return array_values(get_posts([
             'post_type' => BlockPostType::TYPE,
             'post_status' => ['private', 'publish', 'draft', 'pending', 'future'],
             'numberposts' => -1,
@@ -117,7 +117,7 @@ final class WpBlockStore implements BlockStore
             'order' => 'ASC',
             'no_found_rows' => true,
             'update_post_term_cache' => false,
-        ]);
+        ]));
     }
 
     public function find(int $id): ?\WP_Post

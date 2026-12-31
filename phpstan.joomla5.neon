@@ -1,0 +1,22 @@
+# The Joomla adapter once more, against the oldest Joomla line the plugin supports: an API that only the newer
+# line has fails here. "!" replaces the list of phpstan.neon instead of adding to it.
+includes:
+    - phpstan.neon
+
+parameters:
+    paths!:
+        - modules/syncel-joomla
+        - build/joomla/script.php
+        - build/joomla/autoload.php
+        - build/joomla/services
+        - build/joomla/src
+    scanDirectories!:
+        - vendor/joomla-cms/5/libraries
+    # Its own result cache: with one file, each run would throw away the other's.
+    resultCachePath: %tmpDir%/resultCache.joomla5.php
+    ignoreErrors:
+        # Joomla 5.4 declares bind() in PreparableInterface and deprecates that interface, because Joomla 6 moves the
+        # method into QueryInterface: the type the code calls it on already. Nothing to change; leaves with Joomla 5.
+        -
+            identifier: method.deprecatedInterface
+            message: '#^Call to method bind\(\) of deprecated interface Joomla\\Database\\Query\\PreparableInterface#'
