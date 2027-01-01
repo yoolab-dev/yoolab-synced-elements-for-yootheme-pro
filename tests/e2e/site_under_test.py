@@ -24,6 +24,7 @@ PLUGIN = "plugins/system/syncel" if JOOMLA else f"wp-content/plugins/{SLUG}"
 ENTRY = "src/Extension/Syncel.php"
 SITES = {"wordpress": ("wordpress", 8940), "joomla": ("joomla6", 8941), "joomla54": ("joomla54", 8942), "wordpress-php86": ("wordpress86", 8943), "joomla-php85": ("joomla85", 8944)}
 DATABASE, PORT = SITES.get(TARGET) or sys.exit(f"unknown site {TARGET}: one of {', '.join(SITES)}")
+HOST = f"http://127.0.0.{int(os.environ['LANE']) + 1}" if os.environ.get("LANE") else "http://localhost"  # a copy of the lab, see lab/compose.sh
 passed = failed = 0
 signal.signal(signal.SIGTERM, lambda *_: sys.exit(1))  # so that a stopped run cleans up and repairs the site too
 
@@ -215,7 +216,7 @@ def visitor():
     return session
 
 
-Session = type("Session", (yt.JoomlaSession if JOOMLA else yt.Session,), {"BASE": f"http://localhost:{PORT}"})
+Session = type("Session", (yt.JoomlaSession if JOOMLA else yt.Session,), {"BASE": f"{HOST}:{PORT}"})
 PREFIX = shell("php -r 'include \"configuration.php\"; echo (new JConfig)->dbprefix;'").strip() if JOOMLA else "wp_"
 if JOOMLA:
     yt.STYLE = int(database("SELECT id FROM #__template_styles WHERE template = 'yootheme' AND client_id = 0 ORDER BY home DESC, id LIMIT 1")[0][0])

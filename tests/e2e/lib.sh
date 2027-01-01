@@ -3,10 +3,11 @@
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 root="$(cd "$here/../.." && pwd)"
 slug=yoolab-synced-elements-for-yootheme-pro
-lab=syncel-hardening-lab # the containers are named after it
+lab="syncel-hardening-lab${LANE:+-$LANE}" # the containers are named after it; LANE: a copy, see lab/compose.sh
+host="$([[ -n "${LANE:-}" ]] && echo "127.0.0.$((LANE + 1))" || echo localhost)"
 # A name that starts with "wordpress" is a WordPress site, any other a Joomla site. The last two run the newest PHP.
-declare -A base=([wordpress]=http://localhost:8940 [joomla]=http://localhost:8941 [joomla54]=http://localhost:8942
-    [wordpress-php86]=http://localhost:8943 [joomla-php85]=http://localhost:8944)
+declare -A base=([wordpress]="http://$host:8940" [joomla]="http://$host:8941" [joomla54]="http://$host:8942"
+    [wordpress-php86]="http://$host:8943" [joomla-php85]="http://$host:8944")
 declare -A database=([wordpress]=wordpress [joomla]=joomla6 [joomla54]=joomla54 [wordpress-php86]=wordpress86 [joomla-php85]=joomla85)
 failed=0
 passed=0

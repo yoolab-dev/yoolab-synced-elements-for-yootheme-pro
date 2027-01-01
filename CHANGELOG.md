@@ -22,6 +22,7 @@ All notable changes to this project are documented here. The format follows
 - "Used in" names 20 pages for each element, and says how many more there are. The question before an element goes to
   the trash names 100.
 - Development: a test with one element on 5,000 pages, on every site of the lab.
+- Development: the browsers and the upgrade test can run at the same time, each on its own copy of the lab (`LANE=<n>`).
 
 ## [0.4.1] - 2026-12-31
 

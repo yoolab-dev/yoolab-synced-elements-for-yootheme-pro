@@ -23,7 +23,7 @@ async main => {
     const context = await browser.newContext({ viewport, reducedMotion: 'reduce' });
     // Chrome gives up waiting requests when a network address changes on this machine (suite.sh): such a run is void.
     context.on('requestfailed', request => {
-      if (request.failure()?.errorText === 'net::ERR_NETWORK_CHANGED' && request.url().startsWith('http://localhost:')) dropped.push(request.url());
+      if (request.failure()?.errorText === 'net::ERR_NETWORK_CHANGED' && /^http:\/\/(localhost|127\.0\.0\.\d+):/.test(request.url())) dropped.push(request.url());
     });
     await context.addInitScript({ path: 'AXE_PATH' });
     const page = await context.newPage();
