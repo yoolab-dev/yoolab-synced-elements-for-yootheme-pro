@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace SyncedElements\Joomla;
 
 use Joomla\CMS\Application\CMSApplication;
+use Joomla\CMS\Component\ComponentHelper;
 use Joomla\CMS\Cache\CacheControllerFactoryInterface;
 use Joomla\CMS\Factory;
 use Joomla\CMS\MVC\Factory\MVCFactoryServiceInterface;
@@ -12,6 +13,7 @@ use Joomla\CMS\MVC\Model\AdminModel;
 use Joomla\Database\DatabaseDriver;
 use Joomla\Database\DatabaseInterface;
 use Joomla\Database\QueryInterface;
+use SyncedElements\Typed;
 
 /**
  * What Joomla hands out without saying what it is: a container without types, a quoted name declared "array|string",
@@ -19,6 +21,21 @@ use Joomla\Database\QueryInterface;
  */
 final class Platform
 {
+    /**
+     * The administrator's language. In the preview, a page of the site, Joomla speaks the site's language: there it is the
+     * one this user chose for the administration, or the administration's default.
+     */
+    public static function locale(): string
+    {
+        $app = Factory::getApplication();
+        if ($app->isClient('administrator')) {
+            return $app->getLanguage()->getTag();
+        }
+        $own = Typed::string($app->getIdentity()?->getParam('admin_language'));
+
+        return $own !== '' ? $own : Typed::string(ComponentHelper::getParams('com_languages')->get('administrator'));
+    }
+
     /** Joomla's database. The container declares no type for what it hands out. */
     public static function db(): DatabaseInterface
     {

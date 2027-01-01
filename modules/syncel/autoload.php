@@ -21,7 +21,7 @@ spl_autoload_register(static function (string $class): void {
 (static function (): void {
     $joomla = defined('_JEXEC');
     $classes = [
-        'SyncedElements\\' => ['BlockStore', 'Convert', 'Dependents', 'Guard', 'LayoutJson', 'Library', 'Node', 'Picker', 'Resolver', 'SectionUnwrap', 'ThemeVersion', 'Typed', 'UsageIndex'],
+        'SyncedElements\\' => ['BlockStore', 'Convert', 'Dependents', 'Guard', 'LayoutJson', 'Library', 'Node', 'Picker', 'Resolver', 'SectionUnwrap', 'Texts', 'ThemeVersion', 'Translations', 'Typed', 'UsageIndex'],
         ...($joomla
             ? ['SyncedElements\\Joomla\\' => ['AdminScreen', 'BlockCategory', 'CachePurger', 'Http\\ConvertController', 'JoomlaBlockStore', 'Listener\\ConvertListener', 'Placements', 'Platform']]
             : ['SyncedElements\\WordPress\\' => ['AdminPage', 'BlockPostType', 'CachePurger', 'Http\\ConvertController', 'Listener\\ConvertListener', 'UsageIndexer', 'WpBlockStore']]),

@@ -56,16 +56,16 @@ final class UsageIndex
      * @param mixed $library   YOOtheme storage `library` (id => node with a name)
      * @return array<int, list<string>>
      */
-    public static function inStorage(mixed $templates, mixed $library): array
+    public static function inStorage(mixed $templates, mixed $library, Texts $texts = new Texts()): array
     {
         $uses = [];
 
         foreach (is_iterable($templates) ? $templates : [] as $template) {
             $template = is_array($template) || is_object($template) ? (array) $template : [];
             $layout = Library::toLayout($template['layout'] ?? null);
-            $name = is_string($template['name'] ?? null) ? $template['name'] : 'Untitled';
+            $name = is_string($template['name'] ?? null) ? $template['name'] : $texts->get('Untitled');
             foreach ($layout !== null ? UsageIndex::collect($layout) : [] as $id) {
-                $uses[$id][] = "Template: {$name}";
+                $uses[$id][] = $texts->get('Template: %s', $name);
             }
         }
 
@@ -73,7 +73,7 @@ final class UsageIndex
         foreach (is_iterable($library) ? $library : [] as $key => $node) {
             $layout = Library::toLayout($node);
             foreach ($layout !== null ? UsageIndex::collect($layout) : [] as $id) {
-                $uses[$id][] = 'Library: ' . ($names[Typed::string($key)] ?? Typed::string($key));
+                $uses[$id][] = $texts->get('Library: %s', $names[Typed::string($key)] ?? Typed::string($key));
             }
         }
 

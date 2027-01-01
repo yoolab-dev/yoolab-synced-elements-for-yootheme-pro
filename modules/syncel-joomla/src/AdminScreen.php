@@ -15,6 +15,7 @@ use Joomla\CMS\Uri\Uri;
 use Joomla\CMS\User\User;
 use SyncedElements\Convert;
 use SyncedElements\Library;
+use SyncedElements\Texts;
 use SyncedElements\UsageIndex;
 use YOOtheme\Storage;
 
@@ -157,7 +158,7 @@ final class AdminScreen
     {
         $create = self::mayCreate($app->getIdentity());
         $storage = $this->storage();
-        $elsewhere = UsageIndex::inStorage($storage['templates'], $storage['library']);
+        $elsewhere = UsageIndex::inStorage($storage['templates'], $storage['library'], app(Texts::class));
         $placements = new Placements();
         $blocks = $this->store->articles();
         $published = false;
@@ -215,7 +216,7 @@ final class AdminScreen
     private function renderTrash(array $block): string
     {
         $storage = $this->storage();
-        $uses = $this->uses($block['id'], new Placements(), UsageIndex::inStorage($storage['templates'], $storage['library']), UsageIndex::SHOWN_BEFORE_TRASH);
+        $uses = $this->uses($block['id'], new Placements(), UsageIndex::inStorage($storage['templates'], $storage['library'], app(Texts::class)), UsageIndex::SHOWN_BEFORE_TRASH);
 
         return '<h2 class="h4">' . self::e(sprintf(self::t('TRASH_QUESTION'), $block['title'])) . '</h2><p>'
             . self::e(self::t($uses === [] ? 'TRASH_UNUSED' : 'TRASH_USED')) . '</p>'

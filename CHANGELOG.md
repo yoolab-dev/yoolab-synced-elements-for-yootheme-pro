@@ -4,6 +4,19 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+
+- **Brazilian Portuguese, Spanish and German.** The screen Synced Elements, the element's settings, the "Save" dialog of
+  the builder, the notes in the preview and every notice now appear in the administrator's language, on WordPress and on
+  Joomla, the installer's messages included. Other regions of these languages (Portugal, Mexico, Austria) get the same
+  texts in the builder and on WordPress, and every other language stays in English.
+
+### Changed
+
+- The copy of a synced element and its "(copy)" are named in the language of whoever makes it. Existing names stay.
+
 ## [0.4.2] - 2027-01-01
 
 ### Fixed

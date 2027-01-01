@@ -8,7 +8,7 @@ declare(strict_types=1);
  *
  * @return array{0: bool, 1: list<array{0: string, 1: string}>} what preflight() answered, and the messages it left
  */
-function joomlaInstaller(string $joomla, string $type = 'install'): array
+function joomlaInstaller(string $joomla, string $type = 'install', string $language = ''): array
 {
     $code = <<<'PHP'
         namespace Joomla\CMS\Installer {
@@ -30,6 +30,16 @@ function joomlaInstaller(string $joomla, string $type = 'install'): array
                 }
             }
         }
+        namespace Joomla\CMS\Language {
+            class Text
+            {
+                /** Joomla gives the key back when no language file has it. */
+                public static function _(string $key): string
+                {
+                    return ($GLOBALS['argv'][4] !== '' ? parse_ini_file($GLOBALS['argv'][4], false, INI_SCANNER_RAW) : [])[$key] ?? $key;
+                }
+            }
+        }
         namespace {
             define('_JEXEC', 1);
             define('JVERSION', $argv[1]);
@@ -38,7 +48,8 @@ function joomlaInstaller(string $joomla, string $type = 'install'): array
         }
         PHP;
     $script = dirname(__DIR__, 2) . '/build/joomla/script.php';
-    exec(escapeshellarg(PHP_BINARY) . ' -r ' . escapeshellarg($code) . ' -- ' . escapeshellarg($joomla) . ' ' . escapeshellarg($type) . ' ' . escapeshellarg($script), $output);
+    $texts = $language === '' ? '' : dirname($script) . "/language/{$language}/plg_system_syncel.sys.ini";
+    exec(escapeshellarg(PHP_BINARY) . ' -r ' . escapeshellarg($code) . ' -- ' . escapeshellarg($joomla) . ' ' . escapeshellarg($type) . ' ' . escapeshellarg($script) . ' ' . escapeshellarg($texts), $output);
 
     /** @var array{0: bool, 1: list<array{0: string, 1: string}>} */
     return json_decode(implode('', $output), true, flags: JSON_THROW_ON_ERROR);
@@ -57,6 +68,15 @@ it('refuses a site below the minimum of its own line, and says what it runs and 
     'one patch below, line 6' => ['6.2.1', '6.2.2'],
     ['5.3.4', '5.4.12'], ['6.2.2-rc1', '6.2.2'], ['6.1.4', '6.2.2'], ['6.0.0', '6.2.2'],
     'a line that Joomla dropped' => ['4.4.14', '5.4.12'],
+]);
+
+it('says so in the administrator\'s language', function (string $language, string $message) {
+    expect(joomlaInstaller('5.4.11', 'install', $language)[1])->toBe([['error', $message]]);
+})->with([
+    ['en-GB', 'Yoolab Synced Elements for YOOtheme Pro needs Joomla 5.4.12 or newer (this site runs 5.4.11). Nothing was installed.'],
+    ['pt-BR', 'O Yoolab Synced Elements for YOOtheme Pro requer Joomla 5.4.12 ou mais recente (este site usa 5.4.11). Nada foi instalado.'],
+    ['es-ES', 'Yoolab Synced Elements for YOOtheme Pro requiere Joomla 5.4.12 o posterior (este sitio usa 5.4.11). No se ha instalado nada.'],
+    ['de-DE', 'Yoolab Synced Elements for YOOtheme Pro benötigt Joomla 5.4.12 oder neuer (auf dieser Website läuft 5.4.11). Es wurde nichts installiert.'],
 ]);
 
 it('refuses an update like an installation, and never stands in the way of an uninstall', function () {

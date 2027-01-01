@@ -11,7 +11,7 @@ use YOOtheme\Path;
 
 return [
     'services' => [
-        // BlockStore comes from the CMS adapter (syncel-wordpress, syncel-joomla).
+        // BlockStore and Texts (the administrator's language) come from the CMS adapter (syncel-wordpress, syncel-joomla).
         Resolver::class => fn(BlockStore $store, Builder $builder): Resolver => new Resolver(
             $store,
             static fn(string $json): ?object => $builder->load($json),
@@ -19,6 +19,11 @@ return [
                 error_log($line); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log -- structured WARN line, once per block and request
             },
         ),
+    ],
+
+    'events' => [
+        // Before YOOtheme sends its texts to the customizer (-20).
+        'customizer.init' => [Translations::class => ['@handle', -10]],
     ],
 
     'extend' => [

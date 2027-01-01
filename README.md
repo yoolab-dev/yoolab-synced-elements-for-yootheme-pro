@@ -83,6 +83,11 @@ that each site sets itself.
   script, the mutation runner and the tests of the update notice are the same files in every Yoolab plugin, generated
   from one source.
 
+**Languages.** English is the source and the fallback; Brazilian Portuguese, Spanish and German ship with the plugin.
+The builder and the texts both CMSs share are in `modules/syncel/languages/<locale>.json` (the English text is the key),
+what only WordPress shows in `build/wordpress/languages/` (after a change: `msgfmt -c -o <name>.mo <name>.po`), what only
+Joomla shows in `build/joomla/language/`. `tests/Unit/TextsTest.php` fails when a text lacks a translation.
+
 **Minimums.** WordPress reads its minimum from the plugin header; on Joomla the installer script holds each line to its
 own (5.4.12, 6.2.2), and the update file is offered to those lines only. Unit tests hold the header, the readme, this
 README and the update file together (`tests/Unit/WordpressMinimumTest.php`, `JoomlaMinimumTest.php`), and the upgrade
