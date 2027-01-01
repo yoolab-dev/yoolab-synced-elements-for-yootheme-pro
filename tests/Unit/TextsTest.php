@@ -225,6 +225,21 @@ namespace {
         expect($translator->files)->toBe($files);
     })->with([['pt_BR', ['pt_BR.json']], ['es_MX', ['es_ES.json']], ['nl_NL', []], ['en_US', []]]);
 
+    it('prefers the exact region to another one of the same language', function (string $locale, string $expected) {
+        $dir = sys_get_temp_dir() . '/texts-' . bin2hex(random_bytes(4));
+        mkdir($dir);
+        file_put_contents("{$dir}/pt_BR.json", '{"One": "Um (Brasil)"}');
+        file_put_contents("{$dir}/pt_PT.json", '{"One": "Um (Portugal)"}');
+
+        try {
+            expect(basename((string) Texts::file($locale, $dir)))->toBe("{$expected}.json")
+                ->and(new Texts($locale, $dir)->get('One'))->toBe($expected === 'pt_PT' ? 'Um (Portugal)' : 'Um (Brasil)');
+        } finally {
+            array_map(unlink(...), glob("{$dir}/*.json") ?: []);
+            rmdir($dir);
+        }
+    })->with([['pt_PT', 'pt_PT'], ['pt-PT', 'pt_PT'], ['pt_BR', 'pt_BR'], ['pt_AO', 'pt_BR']]);
+
     it('stays in English when the language file is damaged or the folder is gone', function () {
         $dir = sys_get_temp_dir() . '/texts-' . bin2hex(random_bytes(4));
         mkdir($dir);
