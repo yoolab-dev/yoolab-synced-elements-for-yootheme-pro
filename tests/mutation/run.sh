@@ -7,7 +7,7 @@
 # the suite would let through. The score is the share of mutants that were noticed; code no test runs counts
 # against it. Below `min` the run fails.
 #
-# It needs a coverage driver. Where PHP has pcov (CI, or inside the container) Pest runs here; anywhere else the
+# It needs a coverage driver. Where PHP has pcov switched on (CI, or inside the container) Pest runs here; anywhere else the
 # script starts itself again in the PHP 8.4 container of the Dockerfile beside it, built on first use, on a copy of
 # the repo (see below).
 #
@@ -33,7 +33,7 @@ paths="" min=""
 source "$root/tests/mutation/settings"
 [[ -n "$paths" && "$min" =~ ^[0-9]+$ ]] || { echo "mutation: tests/mutation/settings must set paths and min" >&2; exit 2; }
 
-if php -r 'exit(extension_loaded("pcov") ? 0 : 1);' 2>/dev/null; then
+if php -r 'exit(extension_loaded("pcov") && ini_get("pcov.enabled") ? 0 : 1);' 2>/dev/null; then
     # Never add --processes: Pest passes it on to the run of every mutant, PHPUnit refuses the unknown option, and
     # a run that fails counts as a mutant noticed. The score is then 100% of the covered code, and means nothing.
     # --parallel alone uses the CPUs this process may use.
