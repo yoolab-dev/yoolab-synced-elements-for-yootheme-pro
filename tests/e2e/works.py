@@ -13,7 +13,7 @@ import time
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
-from site_under_test import JOOMLA, PORT, TARGET, Session, address, database, installed, instance, layout, new_block, new_page, save, text, visitor  # noqa: E402
+from site_under_test import HOST, JOOMLA, PORT, TARGET, Session, address, database, installed, instance, layout, new_block, new_page, save, text, visitor  # noqa: E402
 
 BLOCK, PAGES = "E2E upgrade block", ("E2E upgrade one", "E2E upgrade two")
 table, key = ("#__content", "id, title") if JOOMLA else ("#__posts", "ID, post_title")
@@ -36,7 +36,7 @@ if mode == "address":
     if not all(pages):
         print(f"works: no pages on {TARGET} yet, run tests/e2e/works.py {TARGET} prepare first", file=sys.stderr)
         sys.exit(2)
-    print("\n".join(f"http://localhost:{PORT}{address(found[0])}" for found in pages))
+    print("\n".join(f"{HOST}:{PORT}{address(found[0])}" for found in pages))
     sys.exit(0)
 if mode == "prepare":
     if not ids(BLOCK):

@@ -6,6 +6,7 @@ namespace SyncedElements\WordPress;
 
 use SyncedElements\Dependents;
 use SyncedElements\Guard;
+use SyncedElements\Typed;
 
 /**
  * When a block is saved, trashed or restored, the pages showing it are stale in every page cache.
@@ -19,6 +20,9 @@ use SyncedElements\Guard;
  */
 final class CachePurger
 {
+    /** Pages cleaned before WordPress is asked to forget them: both calls below load the page. */
+    private const BATCH = 100;
+
     /** @var array<int, true> blocks changed in this request */
     private array $changed = [];
 
@@ -54,15 +58,22 @@ final class CachePurger
 
     private static function announce(int $blockId): void
     {
-        $ids = Dependents::of(
-            $blockId,
-            static fn(int $id): array => array_map(static fn(\WP_Post $p): int => $p->ID, UsageIndexer::posts($id)),
-            static fn(int $id): bool => get_post_type($id) === BlockPostType::TYPE,
-        );
+        // Ids only, here and in the index: asking WordPress for the type of each page would load its content, all of it at once.
+        $blocks = array_flip(array_map(Typed::int(...), get_posts([
+            'post_type' => BlockPostType::TYPE,
+            'post_status' => 'any',
+            'numberposts' => -1,
+            'fields' => 'ids',
+            'no_found_rows' => true,
+        ])));
+        $ids = Dependents::of($blockId, UsageIndexer::ids(...), static fn(int $id): bool => isset($blocks[$id]));
 
-        foreach ($ids as $id) {
-            clean_post_cache($id);
-            self::purge($id);
+        foreach (array_chunk($ids, self::BATCH) as $batch) {
+            foreach ($batch as $id) {
+                clean_post_cache($id);
+                self::purge($id);
+            }
+            UsageIndexer::letGo();
         }
 
         do_action('syncel/block_changed', $blockId, $ids);

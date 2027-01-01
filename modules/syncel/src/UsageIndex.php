@@ -10,6 +10,12 @@ namespace SyncedElements;
  */
 final class UsageIndex
 {
+    /** Places named per block in the list of blocks; the rest is a number. A page of names helps nobody, and each one costs memory. */
+    public const SHOWN = 20;
+
+    /** Places named on the screen that asks before a block goes to the trash. */
+    public const SHOWN_BEFORE_TRASH = 100;
+
     /** @return list<int> block ids, unique, ascending */
     public static function collect(object $layout): array
     {

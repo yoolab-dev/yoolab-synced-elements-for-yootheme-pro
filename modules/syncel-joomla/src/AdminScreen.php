@@ -164,7 +164,7 @@ final class AdminScreen
 
         $rows = '';
         foreach ($blocks as $block) {
-            $uses = $this->uses($block['id'], $placements, $elsewhere);
+            $uses = $this->uses($block['id'], $placements, $elsewhere, UsageIndex::SHOWN);
             $edit = $this->store->editUrl($block['id'], self::url());
             $published = $published || $block['state'] === JoomlaBlockStore::PUBLISHED;
             $status = match ($block['state']) {
@@ -215,7 +215,7 @@ final class AdminScreen
     private function renderTrash(array $block): string
     {
         $storage = $this->storage();
-        $uses = $this->uses($block['id'], new Placements(), UsageIndex::inStorage($storage['templates'], $storage['library']));
+        $uses = $this->uses($block['id'], new Placements(), UsageIndex::inStorage($storage['templates'], $storage['library']), UsageIndex::SHOWN_BEFORE_TRASH);
 
         return '<h2 class="h4">' . self::e(sprintf(self::t('TRASH_QUESTION'), $block['title'])) . '</h2><p>'
             . self::e(self::t($uses === [] ? 'TRASH_UNUSED' : 'TRASH_USED')) . '</p>'
@@ -225,22 +225,29 @@ final class AdminScreen
     }
 
     /**
-     * Escaped HTML labels of every place using a block.
+     * Escaped HTML labels of the places using a block: the first ones by title, every template and library entry, and how
+     * many are left.
      *
      * @param array<int, list<string>> $elsewhere templates and library entries per block
      * @return list<string>
      */
-    private function uses(int $id, Placements $placements, array $elsewhere): array
+    private function uses(int $id, Placements $placements, array $elsewhere, int $limit): array
     {
+        $placed = $placements->of($id);
         $admin = Uri::root(true) . '/administrator/index.php?option=';
         $uses = array_map(static function (array $use) use ($admin): string {
             $url = $admin . ($use['kind'] === 'article' ? 'com_content&task=article.edit&id=' : 'com_modules&task=module.edit&id=') . $use['id'];
             $label = $use['kind'] === 'article' ? $use['title'] : sprintf(self::t('MODULE'), $use['title']);
 
             return '<a href="' . self::e($url) . '">' . self::e($label) . '</a>';
-        }, $placements->of($id));
+        }, array_slice($placed, 0, $limit));
+        $left = count($placed) - count($uses);
 
-        return [...$uses, ...array_map(self::e(...), $elsewhere[$id] ?? [])];
+        return [
+            ...$uses,
+            ...array_map(self::e(...), $elsewhere[$id] ?? []),
+            ...($left > 0 ? [self::e(sprintf(self::t('MORE'), number_format($left, 0, Text::_('DECIMALS_SEPARATOR'), Text::_('THOUSANDS_SEPARATOR'))))] : []),
+        ];
     }
 
     /** @return array{templates: mixed, library: mixed} YOOtheme's storage, read-only */

@@ -140,7 +140,7 @@ namespace SyncedElements\Tests {
     /** Records what the adapter asks for, part by part. */
     final class FakeQuery implements QueryInterface
     {
-        /** @var list<array{0: string, 1: mixed}> */
+        /** @var list<array{0: string, 1: mixed, 2?: mixed}> */
         public array $parts = [];
 
         /** @var array<string, mixed> */
@@ -151,7 +151,7 @@ namespace SyncedElements\Tests {
         /** @param array<int, mixed> $arguments */
         public function __call(string $name, array $arguments): static
         {
-            $this->parts[] = [$name, $arguments[0] ?? null];
+            $this->parts[] = [$name, $arguments[0] ?? null, ...($name === 'whereIn' ? [$arguments[1]] : [])];
 
             return $this;
         }
@@ -177,8 +177,8 @@ namespace SyncedElements\Tests {
     }
 
     /**
-     * What every driver and the bare interface share here. The answers: $tables (rows or one value by quoted table name),
-     * else $rows and $result.
+     * What every driver and the bare interface share here. The answers: $tables (rows, one value, or a function of the
+     * query, by quoted table name), else $rows and $result.
      */
     trait AnswersQueries
     {
@@ -234,7 +234,9 @@ namespace SyncedElements\Tests {
         {
             $table = $this->queries === [] ? '' : $this->queries[array_key_last($this->queries)]->table();
 
-            return array_key_exists($table, $this->tables) ? $this->tables[$table] : $default;
+            $answer = array_key_exists($table, $this->tables) ? $this->tables[$table] : $default;
+
+            return $answer instanceof \Closure ? $answer($this->queries[array_key_last($this->queries)]) : $answer;
         }
     }
 

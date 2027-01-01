@@ -67,6 +67,11 @@ Yes, from version 0.3.0, for Joomla 5.4 and 6. It is a separate package on GitHu
 
 The full changelog is in CHANGELOG.md on GitHub: https://github.com/yoolab-dev/yoolab-synced-elements-for-yootheme-pro/blob/main/CHANGELOG.md
 
+= 0.4.2 =
+* Large sites: with one synced element on thousands of pages, the library screen opens again and the page caches are emptied after a change.
+* "Reindex" no longer stops halfway on a large site.
+* "Used in" names 20 pages for each element and says how many more there are.
+
 = 0.4.1 =
 * Needs WordPress 7.2 or newer.
 * The dialog behind "Save in Library" in the builder has a name for screen readers.

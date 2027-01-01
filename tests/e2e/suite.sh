@@ -48,7 +48,7 @@ browser_open() {
   (cd "$root" && "$CLI" -s="$1" open about:blank >/dev/null 2>&1) || true
   code "$1" "const context = page.context(); context.syncelDropped = [];
     context.on('requestfailed', request => {
-      if (request.failure()?.errorText === 'net::ERR_NETWORK_CHANGED' && request.url().startsWith('http://localhost:')) context.syncelDropped.push(request.url());
+      if (request.failure()?.errorText === 'net::ERR_NETWORK_CHANGED' && /^http:\/\/(localhost|127\.0\.0\.\d+):/.test(request.url())) context.syncelDropped.push(request.url());
     });" >/dev/null || true
 }
 dropped() { # <session>: how many requests to the lab Chrome gave up, and the first of them

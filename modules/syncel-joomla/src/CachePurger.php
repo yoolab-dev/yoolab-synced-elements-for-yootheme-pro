@@ -42,8 +42,10 @@ final class CachePurger
             return;
         }
         $placements = new Placements();
+        // Once, and not one query for every page that shows the block.
+        $all = array_flip(array_column($this->store->articles(), 'id'));
         foreach ($blocks as $block) {
-            $articles = Dependents::of($block, $placements->articles(...), fn(int $id): bool => $this->store->find($id) !== null);
+            $articles = Dependents::of($block, $placements->articles(...), static fn(int $id): bool => isset($all[$id]));
             $app->getDispatcher()->dispatch('onSyncelBlockChanged', new Event('onSyncelBlockChanged', ['block' => $block, 'articles' => $articles]));
         }
     }

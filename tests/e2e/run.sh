@@ -6,6 +6,8 @@
 #
 # Usage: tests/e2e/run.sh [wordpress|joomla|joomla54|wordpress-php86|joomla-php85|all]
 #   (default: all, at the same time; the output comes site by site)
+#   LANE=<n>: on a copy of the lab (lab/compose.sh), so that several browsers can run at the same time.
+#   BUILT=1: dist/ holds the build already; needed then, because they share it.
 #   BROWSER, PLAYWRIGHT_CLI: another browser, see suite.sh. What runs over HTTP needs no browser: it runs with Chrome only.
 #   faults.py and upgrade.sh run on their own. axe-core comes with `npm ci`.
 set -euo pipefail
@@ -30,6 +32,7 @@ status=0
 if [[ "${BROWSER:-chrome}" == chrome ]]; then
     echo "##### $target: over HTTP"
     python3 "$here/$cms.py" "$target" || { status=1; echo "FAIL $target: over HTTP"; }
+    python3 "$here/large_site.py" "$target" || { status=1; echo "FAIL $target: one element on thousands of pages"; }
 fi
 browser_suite() { # <name> <script>: a void run (status 75, see suite.sh) proves nothing and is repeated; no other failure is
     local try code out
