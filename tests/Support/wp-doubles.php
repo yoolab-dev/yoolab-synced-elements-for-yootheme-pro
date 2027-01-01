@@ -22,7 +22,24 @@ namespace {
             ) {}
         }
 
-        /** Records the query it is asked to prepare; get_col() answers with $ids. */
+        /** The posts of the site's `found`, and how many there are in all: `total`. */
+        final class WP_Query
+        {
+            /** @var list<WP_Post>|null */
+            public ?array $posts;
+
+            public int $found_posts;
+
+            /** @param array<string, mixed> $args */
+            public function __construct(array $args)
+            {
+                $GLOBALS['wp_site']['asked'][] = $args;
+                $this->posts = $GLOBALS['wp_site']['found'];
+                $this->found_posts = $GLOBALS['wp_site']['total'] ?? count($this->posts ?? []);
+            }
+        }
+
+        /** Records the queries it is asked to prepare; get_results() answers with the next of $rows, as the last one's id and limit say. */
         final class wpdb
         {
             public string $posts = 'wp_posts';
@@ -30,8 +47,8 @@ namespace {
             /** @var list<array<int, mixed>> */
             public array $prepared = [];
 
-            /** @param list<mixed> $ids */
-            public function __construct(public array $ids = []) {}
+            /** @param list<object> $rows by ID */
+            public function __construct(public array $rows = []) {}
 
             public function esc_like(string $text): string
             {
@@ -45,10 +62,19 @@ namespace {
                 return $query;
             }
 
-            /** @return list<mixed> */
-            public function get_col(string $query): array
+            public function query(string $query): bool
             {
-                return $this->ids;
+                $GLOBALS['wp_site']['did'][] = $query;
+
+                return true;
+            }
+
+            /** @return list<object> */
+            public function get_results(string $query): array
+            {
+                [, , $last, , $limit] = $this->prepared[array_key_last($this->prepared)];
+
+                return array_slice(array_values(array_filter($this->rows, static fn(object $row): bool => (int) $row->ID > $last)), 0, $limit);
             }
         }
     }
@@ -76,13 +102,58 @@ namespace SyncedElements\WordPress {
 
         /**
          * @param array<string, mixed> $args
-         * @return array<int, \WP_Post>
+         * @return array<int, mixed>
          */
         function get_posts(array $args): array
         {
             $GLOBALS['wp_site']['asked'][] = $args;
+            $found = $GLOBALS['wp_site']['found'] ?? [];
 
-            return $GLOBALS['wp_site']['found'] ?? [];
+            return $found instanceof \Closure ? $found($args) : $found;
+        }
+
+        function wp_cache_supports(string $feature): bool
+        {
+            return $feature === 'flush_runtime' && ($GLOBALS['wp_site']['cache'] ?? true);
+        }
+
+        function wp_cache_flush_runtime(): bool
+        {
+            $GLOBALS['wp_site']['did'][] = 'let go';
+
+            return true;
+        }
+
+        function get_post_type(int $id): string|false
+        {
+            return $GLOBALS['wp_site']['posts'][$id]->post_type ?? false;
+        }
+
+        function wp_is_post_revision(int $id): int|false
+        {
+            return false;
+        }
+
+        function add_action(string $hook, callable $callback): bool
+        {
+            $GLOBALS['wp_site']['hooks'][$hook][] = $callback;
+
+            return true;
+        }
+
+        function has_action(string $hook): bool
+        {
+            return isset($GLOBALS['wp_site']['hooks'][$hook]);
+        }
+
+        function do_action(string $hook, mixed ...$args): void
+        {
+            $GLOBALS['wp_site']['did'][] = [$hook, ...$args];
+        }
+
+        function clean_post_cache(int $id): void
+        {
+            $GLOBALS['wp_site']['did'][] = "clean {$id}";
         }
 
         /** @return array<string, string> */
@@ -100,6 +171,12 @@ namespace SyncedElements\WordPress {
         function get_post_meta(int $id, string $key, bool $single = false): array
         {
             return $GLOBALS['wp_site']['meta'][$id][$key] ?? [];
+        }
+
+        /** @param list<int> $ids */
+        function update_meta_cache(string $type, array $ids): void
+        {
+            $GLOBALS['wp_site']['primed'][] = [$type, count($ids)];
         }
 
         function delete_post_meta(int $id, string $key): bool

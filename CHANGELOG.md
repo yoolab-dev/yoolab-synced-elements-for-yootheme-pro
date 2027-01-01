@@ -4,6 +4,25 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Fixed
+
+- **Large sites: a synced element on thousands of pages no longer uses up PHP's memory.** To find the pages that show
+  an element, the plugin loaded all of them at once, content included. With 5,000 pages of 30 KB and the usual memory
+  limits:
+  - **Joomla:** saving the element in the builder ended with an error 500, and the library screen did not open.
+  - **WordPress:** the library screen did not open. The element was saved, but the page caches were not emptied, so
+    visitors could go on seeing the old version, and nothing said so.
+- **WordPress:** "Reindex" reads the pages in small groups and writes each group at once: 2 seconds for 5,000 pages.
+  It could reach PHP's limit of 30 seconds and stop halfway.
+
+### Changed
+
+- "Used in" names 20 pages for each element, and says how many more there are. The question before an element goes to
+  the trash names 100.
+- Development: a test with one element on 5,000 pages, on every site of the lab.
+
 ## [0.4.1] - 2026-12-31
 
 ### Changed

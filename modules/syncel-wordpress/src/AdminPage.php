@@ -140,7 +140,7 @@ final class AdminPage
             echo '<tr><td colspan="5">' . esc_html('No synced elements yet. Create one below.') . '</td></tr>';
         }
         foreach ($blocks as $post) {
-            $uses = $this->uses($post->ID, $elsewhere);
+            $uses = $this->uses($post->ID, $elsewhere, UsageIndex::SHOWN);
             $edit = $this->store->editUrl($post->ID, $this->url());
             echo '<tr><td><strong>' . esc_html($this->title($post)) . '</strong> <span class="description">#' . (int) $post->ID . '</span></td>'
                 . '<td>' . esc_html($post->post_status === 'private' || $post->post_status === 'publish' ? 'Active' : 'Not shown (' . $post->post_status . ')') . '</td>'
@@ -185,7 +185,7 @@ final class AdminPage
     private function renderTrash(\WP_Post $block): void
     {
         $storage = $this->storage();
-        $uses = $this->uses($block->ID, UsageIndex::inStorage($storage['templates'], $storage['library']));
+        $uses = $this->uses($block->ID, UsageIndex::inStorage($storage['templates'], $storage['library']), UsageIndex::SHOWN_BEFORE_TRASH);
 
         echo '<h2>' . esc_html(sprintf('Move "%s" to the trash?', $this->title($block))) . '</h2>';
         if ($uses === []) {
@@ -199,21 +199,28 @@ final class AdminPage
     }
 
     /**
-     * Escaped HTML labels of every place using a block.
+     * Escaped HTML labels of the places using a block: the newest posts, every template and library entry, and how many
+     * posts are left.
      *
      * @param array<int, list<string>> $elsewhere templates and library entries per block
      * @return list<string>
      */
-    private function uses(int $id, array $elsewhere): array
+    private function uses(int $id, array $elsewhere, int $limit): array
     {
+        $placed = UsageIndexer::posts($id, $limit);
         $uses = array_map(
             fn(\WP_Post $p): string => ($link = $this->link($p)) !== null
                 ? '<a href="' . esc_url($link) . '">' . esc_html($this->title($p)) . '</a>'
                 : esc_html($this->title($p)),
-            UsageIndexer::posts($id),
+            $placed['posts'],
         );
+        $left = $placed['total'] - count($placed['posts']);
 
-        return [...$uses, ...array_map('esc_html', $elsewhere[$id] ?? [])];
+        return [
+            ...$uses,
+            ...array_map('esc_html', $elsewhere[$id] ?? []),
+            ...($left > 0 ? [esc_html('… and ' . number_format_i18n($left) . ' more')] : []),
+        ];
     }
 
     /** A block has no public page (its URL is a 404): link to its builder instead. */

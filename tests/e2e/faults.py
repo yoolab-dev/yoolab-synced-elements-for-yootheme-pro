@@ -107,7 +107,7 @@ FAULTS = (  # file, function, what changes
         (ADAPTER + "AdminPage.php", "add", {"screen": False}),
         (ADAPTER + "BlockPostType.php", "add", {}),
         (ADAPTER + "UsageIndexer.php", "index", {}),
-        (ADAPTER + "UsageIndexer.php", "posts", {"screen": False}),
+        (ADAPTER + "UsageIndexer.php", "ids", {}),
     )),
 )
 try:

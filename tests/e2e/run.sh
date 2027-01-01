@@ -30,6 +30,7 @@ status=0
 if [[ "${BROWSER:-chrome}" == chrome ]]; then
     echo "##### $target: over HTTP"
     python3 "$here/$cms.py" "$target" || { status=1; echo "FAIL $target: over HTTP"; }
+    python3 "$here/large_site.py" "$target" || { status=1; echo "FAIL $target: one element on thousands of pages"; }
 fi
 browser_suite() { # <name> <script>: a void run (status 75, see suite.sh) proves nothing and is repeated; no other failure is
     local try code out

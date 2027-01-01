@@ -223,21 +223,43 @@ describe('the places of a block', function () {
         expect($placements->of(9))->toBe([['kind' => 'article', 'id' => 21, 'title' => 'Home']]);
         expect($placements->of(10))->toBe([])->and($placements->articles(8))->toBe([21]);
 
-        expect($db->queries)->toHaveCount(2); // read once, whatever is asked
+        expect($db->queries)->toHaveCount(4); // the names and the layouts, each once, whatever is asked
         expect($db->queries[0]->parts)->toBe([
-            ['select', ['`id`', '`title`', '`fulltext` AS `layout`']],
+            ['select', ['`id`', '`title`']],
             ['from', '`#__content`'],
             ['where', '`fulltext` LIKE \'%"type":"syncel_block"%\''],
             ['where', '`state` <> -2'],
             ['order', '`title`'],
         ]);
-        expect($db->queries[1]->parts)->toBe([
-            ['select', ['`id`', '`title`', '`content` AS `layout`']],
+        expect($db->queries[1]->parts)->toBe([['select', ['`id`', '`fulltext` AS `layout`']], ['from', '`#__content`'], ['whereIn', '`id`', [21]]]);
+        expect($db->queries[3]->parts)->toBe([['select', ['`id`', '`content` AS `layout`']], ['from', '`#__modules`'], ['whereIn', '`id`', [4, 5]]]);
+        expect($db->queries[2]->parts)->toBe([
+            ['select', ['`id`', '`title`']],
             ['from', '`#__modules`'],
             ['where', '`content` LIKE \'%"type":"syncel_block"%\''],
             ['where', '`published` <> -2'],
             ['order', '`title`'],
         ]);
+    });
+
+    it('keep the order of the names while the layouts are read 50 at a time', function () {
+        $db = joomlaSite(new FakeDriver());
+        $layout = '<!-- {"type":"layout","children":[{"type":"syncel_block","props":{"block":8}}]} -->';
+        $names = array_map(static fn(int $id): object => (object) ['id' => (string) $id, 'title' => "Page {$id}", 'layout' => $layout], range(200, 80)); // the database's order is not the ids'
+        $db->tables = ['`#__content`' => static function (FakeQuery $query) use ($names): array {
+            $chunk = array_column(array_filter($query->parts, static fn(array $part): bool => $part[0] === 'whereIn'), 2)[0] ?? null;
+
+            return $chunk === null ? $names : array_reverse(array_values(array_filter($names, static fn(object $row): bool => in_array((int) $row->id, $chunk, true))));
+        }, '`#__modules`' => []];
+
+        expect((new Placements())->articles(8))->toBe(range(200, 80));
+        expect(array_map(static fn(FakeQuery $query): int => count($query->parts[2][2] ?? []), $db->queries))->toBe([0, 50, 50, 21, 0]);
+    });
+
+    it('leave out an article that was deleted in between', function () {
+        $db = joomlaSite(new FakeDriver());
+        $db->tables = ['`#__content`' => static fn(FakeQuery $query): array => $query->parts[2][0] === 'whereIn' ? [] : [(object) ['id' => '21', 'title' => 'Gone']], '`#__modules`' => []];
+        expect((new Placements())->of(8))->toBe([]);
     });
 
     it('are none when the database gives no rows', function () {
