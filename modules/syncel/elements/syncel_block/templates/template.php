@@ -12,6 +12,7 @@ use SyncedElements\BlockStore;
 use SyncedElements\Guard;
 use SyncedElements\Node;
 use SyncedElements\Resolver;
+use SyncedElements\Texts;
 
 defined('_JEXEC') || defined('ABSPATH') || exit();
 
@@ -34,12 +35,14 @@ $el = $this->el('div', ['class' => ['syncel-block'], 'data-syncel-block' => (str
 echo $el($props, $attrs); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- YOOtheme's HtmlElement escapes attribute values
 
 if ($isCustomizer) {
+    // The administrator's language, which may not be the language of the page.
+    $texts = Guard::run('texts', static fn(): Texts => \YOOtheme\app(Texts::class), new Texts());
     $message = match (true) {
-        $id === 0 => 'Pick a synced element in this element\'s settings.',
-        $error === Resolver::CYCLE => "Synced element #{$id} is placed inside itself.",
-        $error === Resolver::DEPTH => 'Too many nested synced elements.',
-        $error === Resolver::LIMIT => 'Too many synced elements on this page (at most ' . Resolver::MAX_INSTANCES . ').',
-        $error !== '' => "Synced element #{$id} is not available: it was deleted, trashed or is a draft.",
+        $id === 0 => $texts->get('Pick a synced element in this element\'s settings.'),
+        $error === Resolver::CYCLE => $texts->get('Synced element #%d is placed inside itself.', $id),
+        $error === Resolver::DEPTH => $texts->get('Too many nested synced elements.'),
+        $error === Resolver::LIMIT => $texts->get('Too many synced elements on this page (at most %d).', Resolver::MAX_INSTANCES),
+        $error !== '' => $texts->get('Synced element #%d is not available: it was deleted, trashed or is a draft.', $id),
         default => '',
     };
 
@@ -52,7 +55,7 @@ if ($isCustomizer) {
     $edit = $id > 0 ? Guard::run('edit link', static fn(): ?string => \YOOtheme\app(BlockStore::class)->editUrl($id)) : null;
     if ($edit !== null) {
         $href = $this->e($edit);
-        echo '<div class="syncel-toolbar uk-margin-small-bottom uk-text-right"><a class="uk-button uk-button-default uk-button-small" target="_top" href="' . $href . '">Edit original</a></div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- View::e() escaped the URL
+        echo '<div class="syncel-toolbar uk-margin-small-bottom uk-text-right"><a class="uk-button uk-button-default uk-button-small" target="_top" href="' . $href . '">' . $this->e($texts->get('Edit original')) . '</a></div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- View::e() escaped the URL and the text
     }
 }
 

@@ -7,6 +7,7 @@ namespace SyncedElements\Joomla;
 defined('_JEXEC') || defined('ABSPATH') || exit();
 
 use SyncedElements\BlockStore;
+use SyncedElements\Texts;
 
 // Only on Joomla: the WordPress package never ships this module, but guard anyway.
 if (!class_exists(\Joomla\CMS\Factory::class)) {
@@ -29,6 +30,7 @@ return [
     'services' => [
         JoomlaBlockStore::class => fn(): JoomlaBlockStore => new JoomlaBlockStore(new BlockCategory()),
         BlockStore::class => fn(JoomlaBlockStore $store): BlockStore => $store,
+        Texts::class => fn(): Texts => new Texts(Platform::locale()),
         AdminScreen::class => fn(JoomlaBlockStore $store): AdminScreen => new AdminScreen($store),
     ],
 ];

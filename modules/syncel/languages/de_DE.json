@@ -1,0 +1,23 @@
+{
+    "Synced element": "Synchronisiertes Element",
+    "Editing a synced element changes every page where it is placed. Use \"Edit original\" in the preview to open it.": "Wenn Sie ein synchronisiertes Element bearbeiten, ändert sich jede Seite, auf der es platziert ist. Öffnen Sie es in der Vorschau mit „Original bearbeiten“.",
+    "Detach": "Verknüpfung lösen",
+    "On the next save, replace this element with a copy of the synced element as a Sublayout: this page stops following the original. Reload the builder after saving to edit the copy. Section settings such as backgrounds are not copied.": "Beim nächsten Speichern wird dieses Element durch eine Kopie des synchronisierten Elements als Sublayout ersetzt: Diese Seite folgt dem Original dann nicht mehr. Laden Sie den Builder nach dem Speichern neu, um die Kopie zu bearbeiten. Section-Einstellungen wie Hintergründe werden nicht kopiert.",
+    "Detach on save": "Verknüpfung beim Speichern lösen",
+    "Pick a synced element": "Synchronisiertes Element auswählen",
+    "Pick a synced element in this element's settings.": "Wählen Sie in den Einstellungen dieses Elements ein synchronisiertes Element aus.",
+    "Synced element #%d is placed inside itself.": "Das synchronisierte Element Nr. %d ist in sich selbst platziert.",
+    "Too many nested synced elements.": "Zu viele ineinander verschachtelte synchronisierte Elemente.",
+    "Too many synced elements on this page (at most %d).": "Zu viele synchronisierte Elemente auf dieser Seite (höchstens %d).",
+    "Synced element #%d is not available: it was deleted, trashed or is a draft.": "Das synchronisierte Element Nr. %d ist nicht verfügbar: Es wurde gelöscht, liegt im Papierkorb oder ist ein Entwurf.",
+    "Edit original": "Original bearbeiten",
+    "Untitled": "Ohne Titel",
+    "Template: %s": "Template: %s",
+    "Library: %s": "Bibliothek: %s",
+    "%s (copy)": "%s (Kopie)",
+    "Save a copy in the YOOtheme library, or turn it into a synced element: stored once, and every page that shows it changes when you edit it.": "Speichern Sie eine Kopie in der YOOtheme-Bibliothek oder machen Sie daraus ein synchronisiertes Element: Es wird nur einmal gespeichert, und wenn Sie es bearbeiten, ändert sich jede Seite, die es anzeigt.",
+    "Name of the synced element": "Name des synchronisierten Elements",
+    "Convert to synced element": "In synchronisiertes Element umwandeln",
+    "\"%title%\" is now a synced element. Save the page to keep the change.": "„%title%“ ist jetzt ein synchronisiertes Element. Speichern Sie die Seite, um die Änderung zu behalten.",
+    "The synced element could not be created.": "Das synchronisierte Element konnte nicht erstellt werden."
+}

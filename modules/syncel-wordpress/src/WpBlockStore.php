@@ -99,7 +99,7 @@ final class WpBlockStore implements BlockStore
         $copy = wp_insert_post([
             'post_type' => BlockPostType::TYPE,
             'post_status' => 'private',
-            'post_title' => $post->post_title . ' (copy)',
+            'post_title' => sprintf(/* translators: %s: name of the synced element that was duplicated */ __('%s (copy)', 'yoolab-synced-elements-for-yootheme-pro'), $post->post_title),
             'post_content' => wp_slash($post->post_content),
         ], true);
 

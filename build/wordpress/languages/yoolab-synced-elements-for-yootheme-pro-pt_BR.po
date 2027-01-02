@@ -1,0 +1,135 @@
+# Yoolab Synced Elements for YOOtheme Pro
+msgid ""
+msgstr ""
+"Project-Id-Version: Yoolab Synced Elements for YOOtheme Pro\n"
+"PO-Revision-Date: 2027-01-01 12:00+0000\n"
+"Last-Translator: Yoolab <hello@yoolab.dev>\n"
+"Language-Team: pt_BR\n"
+"Language: pt_BR\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+"X-Domain: yoolab-synced-elements-for-yootheme-pro\n"
+
+msgid "Builder content stored once and placed on many pages; edit it in one place. Dynamic content resolves against each page."
+msgstr "Conteúdo do construtor armazenado uma única vez e inserido em várias páginas: edite em um só lugar. O conteúdo dinâmico usa os dados de cada página."
+
+msgid "Yoolab Synced Elements could not start. Pages show nothing where a synced element is placed until the plugin works again; nothing is deleted. The PHP error log has the reason; installing the plugin again usually repairs it."
+msgstr "O Yoolab Synced Elements não pôde ser iniciado. Até o plugin voltar a funcionar, as páginas não mostram nada onde há um elemento sincronizado; nada é excluído. O motivo está no log de erros do PHP; instalar o plugin novamente costuma resolver o problema."
+
+#, php-format
+msgid "Yoolab Synced Elements for YOOtheme Pro is inactive: it needs YOOtheme Pro %2$s or later, and this site runs %1$s. Update YOOtheme Pro."
+msgstr "O Yoolab Synced Elements for YOOtheme Pro está inativo: ele requer o YOOtheme Pro %2$s ou mais recente, e este site usa %1$s. Atualize o YOOtheme Pro."
+
+msgid "(unknown version)"
+msgstr "(versão desconhecida)"
+
+msgid "Untitled synced element"
+msgstr "Elemento sincronizado sem título"
+
+msgid "Synced element duplicated."
+msgstr "Elemento sincronizado duplicado."
+
+msgid "Synced element moved to the trash. Pages that placed it now show nothing there."
+msgstr "Elemento sincronizado movido para a lixeira. As páginas que o usavam agora não mostram nada nesse lugar."
+
+msgid "The \"Used in\" index was rebuilt."
+msgstr "O índice “Usado em” foi refeito."
+
+msgid "That did not work. Nothing was changed."
+msgstr "Não funcionou. Nada foi alterado."
+
+msgid "A synced element is designed once in the YOOtheme builder and placed on any page with the \"Synced Element\" element (group Yoolab). Editing it changes every place it is used."
+msgstr "Um elemento sincronizado é criado uma única vez no construtor do YOOtheme e inserido em qualquer página com o elemento “Synced Element” (grupo Yoolab). Ao editá-lo, todos os lugares em que ele é usado mudam."
+
+msgid "Synced element"
+msgstr "Elemento sincronizado"
+
+msgid "Status"
+msgstr "Status"
+
+msgid "Used in"
+msgstr "Usado em"
+
+msgid "Modified"
+msgstr "Modificado"
+
+msgid "No synced elements yet. Create one below."
+msgstr "Ainda não há elementos sincronizados. Crie um abaixo."
+
+msgid "Edit in builder"
+msgstr "Editar no construtor"
+
+msgid "Duplicate"
+msgstr "Duplicar"
+
+msgid "Move to trash…"
+msgstr "Mover para a lixeira…"
+
+msgid "New synced element"
+msgstr "Novo elemento sincronizado"
+
+msgid "Name"
+msgstr "Nome"
+
+msgid "Create and open in builder"
+msgstr "Criar e abrir no construtor"
+
+msgid "From the YOOtheme library"
+msgstr "Da biblioteca do YOOtheme"
+
+msgid "Your YOOtheme library is empty. In any page builder, use \"Save in Library\" on a section or element, then come back here."
+msgstr "Sua biblioteca do YOOtheme está vazia. No construtor de qualquer página, use “Salvar na Biblioteca” em uma seção ou um elemento e depois volte aqui."
+
+msgid "Turns a saved layout or element preset into a new synced element. The library entry stays as it is."
+msgstr "Transforma um layout ou uma predefinição de elemento salvos em um novo elemento sincronizado. O item da biblioteca continua como está."
+
+msgid "Library entry"
+msgstr "Item da biblioteca"
+
+msgid "Import and open in builder"
+msgstr "Importar e abrir no construtor"
+
+msgid "Maintenance"
+msgstr "Manutenção"
+
+msgid "Pages are indexed when they are saved. Rebuild the index after importing content or restoring a backup."
+msgstr "As páginas entram no índice quando são salvas. Refaça o índice depois de importar conteúdo ou restaurar um backup."
+
+msgid "Rebuild \"Used in\" index"
+msgstr "Refazer o índice “Usado em”"
+
+#, php-format
+msgid "Move \"%s\" to the trash?"
+msgstr "Mover “%s” para a lixeira?"
+
+msgid "It is not placed anywhere."
+msgstr "Ele não está inserido em nenhum lugar."
+
+msgid "It is placed here. These places will show nothing until it is restored from the trash:"
+msgstr "Ele está inserido aqui. Estes lugares não mostrarão nada até que ele seja restaurado da lixeira:"
+
+msgid "Move to trash"
+msgstr "Mover para a lixeira"
+
+msgid "Cancel"
+msgstr "Cancelar"
+
+#, php-format
+msgid "… and %s more"
+msgstr "… e mais %s"
+
+msgid "Imported synced element"
+msgstr "Elemento sincronizado importado"
+
+msgid "Active"
+msgstr "Ativo"
+
+#, php-format
+msgid "Not shown (%s)"
+msgstr "Não exibido (%s)"
+
+#, php-format
+msgid "%s (copy)"
+msgstr "%s (cópia)"

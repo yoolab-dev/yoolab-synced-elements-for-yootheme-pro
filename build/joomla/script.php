@@ -5,6 +5,7 @@ defined('_JEXEC') or exit;
 use Joomla\CMS\Factory;
 use Joomla\CMS\Installer\InstallerAdapter;
 use Joomla\CMS\Installer\InstallerScriptInterface;
+use Joomla\CMS\Language\Text;
 use Joomla\Database\DatabaseDriver;
 use Joomla\Database\DatabaseInterface;
 
@@ -38,23 +39,43 @@ return new class () implements InstallerScriptInterface {
 
         $problems = [];
         if (PHP_VERSION_ID < 80400) {
-            $problems[] = 'PHP 8.4 or newer (this site runs ' . PHP_VERSION . ')';
+            $problems[] = $this->requirement('PHP', '8.4', PHP_VERSION);
         }
         // The releases that fixed the critical 2026 core advisories (CVE-2026-133347 last).
         $minimum = version_compare(JVERSION, '6.0', '>=') ? '6.2.2' : '5.4.12';
         if (version_compare(JVERSION, $minimum, '<')) {
-            $problems[] = 'Joomla ' . $minimum . ' or newer (this site runs ' . JVERSION . ')';
+            $problems[] = $this->requirement('Joomla', $minimum, JVERSION);
         }
         if ($problems === []) {
             return true;
         }
 
+        $needed = isset($problems[1]) ? $this->text('AND', '%first% and %second%', ['%first%' => $problems[0], '%second%' => $problems[1]]) : $problems[0];
         Factory::getApplication()->enqueueMessage(
-            htmlspecialchars('Yoolab Synced Elements for YOOtheme Pro needs ' . implode(' and ', $problems) . '. Nothing was installed.', ENT_QUOTES, 'UTF-8'),
+            htmlspecialchars($this->text('NEEDS', 'Yoolab Synced Elements for YOOtheme Pro needs %needed%. Nothing was installed.', ['%needed%' => $needed]), ENT_QUOTES, 'UTF-8'),
             'error',
         );
 
         return false;
+    }
+
+    private function requirement(string $product, string $minimum, string $version): string
+    {
+        return $this->text('REQUIREMENT', '%product% %minimum% or newer (this site runs %version%)', ['%product%' => $product, '%minimum%' => $minimum, '%version%' => $version]);
+    }
+
+    /**
+     * A message in the administrator's language. Joomla loads the package's .sys.ini files before it runs this script;
+     * without them it would show the bare key, so the English text stands in.
+     *
+     * @param array<string, string> $values
+     */
+    private function text(string $key, string $english, array $values): string
+    {
+        $key = 'PLG_SYSTEM_SYNCEL_' . $key;
+        $text = Text::_($key);
+
+        return strtr($text === $key ? $english : $text, $values);
     }
 
     /**

@@ -7,6 +7,7 @@ namespace SyncedElements\WordPress;
 defined('_JEXEC') || defined('ABSPATH') || exit();
 
 use SyncedElements\BlockStore;
+use SyncedElements\Texts;
 
 // Only on WordPress: the Joomla package never ships this module, but guard anyway.
 if (!function_exists('add_action')) {
@@ -42,6 +43,8 @@ return [
     'services' => [
         WpBlockStore::class => fn(): WpBlockStore => new WpBlockStore(),
         BlockStore::class => fn(WpBlockStore $store): BlockStore => $store,
+        // The user's own language, in the preview of the site too.
+        Texts::class => fn(): Texts => new Texts(get_user_locale()),
         AdminPage::class => fn(WpBlockStore $store): AdminPage => new AdminPage($store),
         UsageIndexer::class => fn(): UsageIndexer => new UsageIndexer(),
         CachePurger::class => fn(): CachePurger => new CachePurger(),

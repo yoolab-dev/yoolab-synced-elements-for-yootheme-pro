@@ -14,7 +14,7 @@ defined('_JEXEC') || defined('ABSPATH') || exit();
 $syncel_options = ['Pick a synced element' => ''];
 // The list is only needed in the customizer; element.php also loads on visitor requests.
 if (\YOOtheme\app(\YOOtheme\Config::class)->get('app.isCustomizer')) {
-    $syncel_options = Guard::run('picker', static fn(): array => Picker::options(\YOOtheme\app(BlockStore::class)->all()), $syncel_options);
+    $syncel_options = Guard::run('picker', static fn(): array => Picker::options(\YOOtheme\app(BlockStore::class)->all(), \YOOtheme\app(Texts::class)), $syncel_options);
 }
 
 return [

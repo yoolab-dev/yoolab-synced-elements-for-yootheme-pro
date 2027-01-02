@@ -16,6 +16,9 @@ const BUILDER_API = ['replaceWith', 'clone', 'make'];
 
 const esc = (text) => String(text).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 
+/** YOOtheme's translator: every Vue instance has it, and it knows our texts (Translations.php). Without it, English. */
+let translate = (text, values = {}) => text.replace(/%(\w+)%/g, (all, key) => values[key] ?? all);
+
 /** The instance that takes the node's place, wrapped so it fits where the node was. */
 function replacement(node, id) {
     const instance = { type: TYPE, props: { block: id } };
@@ -36,15 +39,15 @@ function ask(defaultTitle) {
         let answer = { action: 'cancel' };
         const dialog = UIkit.modal.dialog(`
             <div class="uk-modal-body">
-                <h2 id="syncel-convert-heading" class="uk-modal-title">Save</h2>
-                <p>Save a copy in the YOOtheme library, or turn it into a synced element: stored once, and every page that shows it changes when you edit it.</p>
-                <label class="uk-form-label" for="syncel-convert-title">Name of the synced element</label>
+                <h2 id="syncel-convert-heading" class="uk-modal-title">${esc(translate('Save'))}</h2>
+                <p>${esc(translate('Save a copy in the YOOtheme library, or turn it into a synced element: stored once, and every page that shows it changes when you edit it.'))}</p>
+                <label class="uk-form-label" for="syncel-convert-title">${esc(translate('Name of the synced element'))}</label>
                 <input id="syncel-convert-title" class="uk-input" type="text" maxlength="200" value="${esc(defaultTitle)}">
             </div>
             <div class="uk-modal-footer uk-flex uk-flex-right uk-flex-middle uk-flex-wrap" style="gap: 10px 20px">
-                <button class="uk-button uk-button-text" type="button" data-syncel="cancel">Cancel</button>
-                <button class="uk-button uk-button-default" type="button" data-syncel="library">Save in Library</button>
-                <button class="uk-button uk-button-primary" type="button" data-syncel="convert">Convert to synced element</button>
+                <button class="uk-button uk-button-text" type="button" data-syncel="cancel">${esc(translate('Cancel'))}</button>
+                <button class="uk-button uk-button-default" type="button" data-syncel="library">${esc(translate('Save in Library'))}</button>
+                <button class="uk-button uk-button-primary" type="button" data-syncel="convert">${esc(translate('Convert to synced element'))}</button>
             </div>`, { stack: true });
         const panel = dialog.$el.querySelector('.uk-modal-dialog');
         // Three buttons do not fit the default 600px dialog; 750px keeps them on one line.
@@ -78,10 +81,10 @@ async function onSaveNode(event, node, builder) {
     try {
         const { id, title: saved } = await window.yootheme.http('syncel/convert').post({ node: builder.clone(node), title }).json();
         builder.replaceWith(node, replacement(node, id));
-        window.UIkit.notification(esc(`"${saved}" is now a synced element. Save the page to keep the change.`), { status: 'success' });
+        window.UIkit.notification(esc(translate('"%title%" is now a synced element. Save the page to keep the change.', { title: saved })), { status: 'success' });
     } catch (error) {
         console.warn('[syncel] convert failed', error);
-        window.UIkit.notification(esc('The synced element could not be created.'), { status: 'danger' });
+        window.UIkit.notification(esc(translate('The synced element could not be created.')), { status: 'danger' });
     }
 }
 
@@ -93,6 +96,7 @@ function attach() {
         const bus = vm?.$events;
         if (typeof bus?.on === 'function' && window.UIkit?.modal?.dialog && typeof window.yootheme?.http === 'function') {
             clearInterval(timer);
+            if (typeof vm.$t === 'function') translate = (text, values) => vm.$t(text, values);
             bus.on('saveNode', (event, node, builder) => {
                 if (!BUILDER_API.every((m) => typeof builder?.[m] === 'function')) {
                     console.warn('[syncel] builder API changed; "Convert to synced element" is off.');

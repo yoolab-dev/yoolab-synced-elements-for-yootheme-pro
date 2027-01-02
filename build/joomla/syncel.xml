@@ -5,7 +5,7 @@
     <authorEmail>hello@yoolab.dev</authorEmail>
     <authorUrl>https://yoolab.dev</authorUrl>
     <version>{{VERSION}}</version>
-    <description>Design an element, a section or a whole layout once in the YOOtheme Pro builder and place it on many pages. Open it in Components → Synced Elements.</description>
+    <description>PLG_SYSTEM_SYNCEL_XML_DESCRIPTION</description>
     <creationDate>{{DATE}}</creationDate>
     <copyright>(C) 2026 Yoolab</copyright>
     <license>MIT</license>

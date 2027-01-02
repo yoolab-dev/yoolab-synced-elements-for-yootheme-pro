@@ -16,6 +16,7 @@ use Joomla\Database\ParameterType;
 use Joomla\Registry\Registry;
 use SyncedElements\BlockStore;
 use SyncedElements\LayoutJson;
+use SyncedElements\Texts;
 
 /**
  * Blocks on Joomla: one unpublished article per block, in the plugin's own category.
@@ -90,7 +91,7 @@ final class JoomlaBlockStore implements BlockStore
             return 0;
         }
 
-        return $this->insert($article['title'] . ' (copy)', $article['introtext'], $article['content']);
+        return $this->insert((new Texts(Platform::locale()))->get('%s (copy)', $article['title']), $article['introtext'], $article['content']);
     }
 
     /** Moves a block to the trash (Joomla checks `core.edit.state`); it can be restored from Content → Articles. */

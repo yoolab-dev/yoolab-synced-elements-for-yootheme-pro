@@ -1,0 +1,23 @@
+{
+    "Synced element": "Elemento sincronizado",
+    "Editing a synced element changes every page where it is placed. Use \"Edit original\" in the preview to open it.": "Al editar un elemento sincronizado cambian todas las páginas en las que está colocado. Use «Editar original» en la vista previa para abrirlo.",
+    "Detach": "Desvincular",
+    "On the next save, replace this element with a copy of the synced element as a Sublayout: this page stops following the original. Reload the builder after saving to edit the copy. Section settings such as backgrounds are not copied.": "Al guardar, este elemento se sustituye por una copia del elemento sincronizado en forma de Subdiseño: esta página deja de seguir al original. Vuelva a cargar el constructor después de guardar para editar la copia. Los ajustes de sección, como los fondos, no se copian.",
+    "Detach on save": "Desvincular al guardar",
+    "Pick a synced element": "Elija un elemento sincronizado",
+    "Pick a synced element in this element's settings.": "Elija un elemento sincronizado en los ajustes de este elemento.",
+    "Synced element #%d is placed inside itself.": "El elemento sincronizado n.º %d está colocado dentro de sí mismo.",
+    "Too many nested synced elements.": "Hay demasiados elementos sincronizados anidados.",
+    "Too many synced elements on this page (at most %d).": "Hay demasiados elementos sincronizados en esta página (como máximo %d).",
+    "Synced element #%d is not available: it was deleted, trashed or is a draft.": "El elemento sincronizado n.º %d no está disponible: se ha eliminado, está en la papelera o es un borrador.",
+    "Edit original": "Editar original",
+    "Untitled": "Sin título",
+    "Template: %s": "Plantilla: %s",
+    "Library: %s": "Biblioteca: %s",
+    "%s (copy)": "%s (copia)",
+    "Save a copy in the YOOtheme library, or turn it into a synced element: stored once, and every page that shows it changes when you edit it.": "Guarde una copia en la biblioteca de YOOtheme o conviértalo en un elemento sincronizado: se almacena una sola vez y, al editarlo, cambian todas las páginas que lo muestran.",
+    "Name of the synced element": "Nombre del elemento sincronizado",
+    "Convert to synced element": "Convertir en elemento sincronizado",
+    "\"%title%\" is now a synced element. Save the page to keep the change.": "«%title%» es ahora un elemento sincronizado. Guarde la página para conservar el cambio.",
+    "The synced element could not be created.": "No se ha podido crear el elemento sincronizado."
+}

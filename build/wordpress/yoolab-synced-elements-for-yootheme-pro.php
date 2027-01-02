@@ -9,6 +9,7 @@
  * License: MIT
  * License URI: https://opensource.org/license/mit
  * Text Domain: yoolab-synced-elements-for-yootheme-pro
+ * Domain Path: /languages
  * Requires at least: 7.2
  * Requires PHP: 8.4
  * Update URI: https://github.com/yoolab-dev/yoolab-synced-elements-for-yootheme-pro
@@ -19,6 +20,15 @@ defined('ABSPATH') || exit();
 use SyncedElements\ThemeVersion;
 use YOOtheme\Application;
 use YOOtheme\Config;
+
+// WordPress reads the .mo file of the exact language only: German (formal), Mexican Spanish and the like get ours.
+add_filter('load_textdomain_mofile', static function ($file, $domain) {
+    if ($domain !== 'yoolab-synced-elements-for-yootheme-pro' || !is_string($file) || is_file($file) || preg_match('/-(de|es|pt)_\w+\.mo$/D', $file, $language) !== 1) {
+        return $file;
+    }
+
+    return __DIR__ . '/languages/yoolab-synced-elements-for-yootheme-pro-' . ['de' => 'de_DE', 'es' => 'es_ES', 'pt' => 'pt_BR'][$language[1]] . '.mo';
+}, 10, 2);
 
 // First and on its own, so a release that breaks can still be replaced from the dashboard. Not in a WordPress.org build.
 if (is_file(__DIR__ . '/modules/syncel-wordpress/src/Updates.php')) {
@@ -76,8 +86,9 @@ add_action('after_setup_theme', static function (): void {
             printf(
                 '<div class="notice notice-error"><p>%s</p></div>',
                 esc_html(sprintf(
-                    'Yoolab Synced Elements for YOOtheme Pro is inactive: it needs YOOtheme Pro %2$s or later, and this site runs %1$s. Update YOOtheme Pro.',
-                    is_string($version) && $version !== '' ? $version : '(unknown version)',
+                    /* translators: 1: installed version of YOOtheme Pro, 2: version it needs */
+                    __('Yoolab Synced Elements for YOOtheme Pro is inactive: it needs YOOtheme Pro %2$s or later, and this site runs %1$s. Update YOOtheme Pro.', 'yoolab-synced-elements-for-yootheme-pro'),
+                    is_string($version) && $version !== '' ? $version : __('(unknown version)', 'yoolab-synced-elements-for-yootheme-pro'),
                     ThemeVersion::MINIMUM,
                 )),
             );
